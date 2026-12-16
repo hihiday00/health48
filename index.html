@@ -59,7 +59,7 @@
       font-family: 'Inter', 'Noto Sans TC', system-ui, -apple-system, sans-serif;
       overflow-x: hidden;
     }
-    /* 固定圖表外層高度，避免 Chart.js 隨視窗或更新無限拉長 */
+    /* 固定圖表外層高度，避免 Chart.js 隨更新無限拉長 */
     .chart-box {
       position: relative;
       height: 250px;
@@ -70,7 +70,6 @@
         height: 280px;
       }
     }
-    /* 隱藏數字輸入框上下箭頭保持版面整潔 */
     input[type="number"]::-webkit-inner-spin-button,
     input[type="number"]::-webkit-outer-spin-button {
       opacity: 0.6;
@@ -82,7 +81,7 @@
   <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-cream-200">
     <div class="max-w-6xl mx-auto px-4 py-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
       <div class="flex items-center gap-3">
-        <div class="w-10 h-10 rounded-2xl bg-sage-500 text-white flex items-center justify-center shrink-0 shadow-xs">
+        <div class="w-10 h-10 rounded-2xl bg-sage-500 text-white flex items-center justify-center shrink-0">
           <i data-lucide="flame" class="w-5 h-5"></i>
         </div>
         <div>
@@ -235,12 +234,12 @@
           </div>
 
           <p id="mode-strategy-hint" class="text-[11px] text-charcoal-700 bg-sage-50 px-3 py-2 rounded-xl border border-sage-100 leading-relaxed">
-            中碳日適合中等強度訓練，適量優質澱粉搭配足夠蛋白質。
+            中碳日適合中等強度訓練或日常活動，適量原型澱粉搭配高蛋白與蔬菜纖維。
           </p>
         </div>
 
         <!-- 卡片 3：每日體重、飲水與運動消耗 -->
-        <div class="bg-white rounded-3xl p-5 border border-cream-200 flex flex-col justify-between space-y-3">
+        <div id="exercise-tracker-card" class="bg-white rounded-3xl p-5 border border-cream-200 flex flex-col justify-between space-y-3">
           <h2 class="text-sm font-bold text-charcoal-800 flex items-center gap-1.5">
             <i data-lucide="activity" class="w-4 h-4 text-sage-600"></i>
             體態、飲水與運動消耗
@@ -315,6 +314,9 @@
         </div>
       </div>
 
+      <!-- 動態運動建議卡片（依當日高／中／低碳模式與剩餘額度生成） -->
+      <div id="daily-workout-advice-card" class="bg-white rounded-3xl p-5 border border-cream-200"></div>
+
       <!-- 餐後剩餘額度＋午餐／晚餐智慧配餐建議卡片 -->
       <div class="bg-white rounded-3xl p-5 border border-cream-200 space-y-4">
         <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3 border-b border-cream-200 pb-3.5">
@@ -324,7 +326,7 @@
               餐後剩餘額度與午／晚餐智慧配餐建議
             </h2>
             <p class="text-xs text-charcoal-700 mt-0.5">
-              依當日目標＋運動計入額度扣除已吃餐點後，為您分配午餐與晚餐的原型食物方向。
+              吃完早餐或任一餐後，自動扣除已攝取與計入運動額度，為您分配午餐與晚餐的原型食物方向。
             </p>
           </div>
 
@@ -344,7 +346,7 @@
         <div id="lunch-dinner-suggestions-grid" class="grid grid-cols-1 lg:grid-cols-2 gap-4"></div>
       </div>
 
-      <!-- 主工作區：左右雙欄並排 (桌機 5:7 比例，手機垂直堆疊) -->
+      <!-- 主工作區：左右雙欄並排 -->
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
         <!-- 左側 (5欄)：新增餐點（AI 智慧計算 / 手動克數輸入）＋ 台灣原型食物庫 -->
         <div class="lg:col-span-5 space-y-5">
@@ -379,16 +381,16 @@
               <!-- 快捷範例鈕 -->
               <div class="flex flex-wrap items-center gap-1.5">
                 <span class="text-[11px] font-bold text-charcoal-700">快捷範例：</span>
+                <button type="button" onclick="fillAiExample('肉羹飯 1 碗')" class="px-2 py-1 rounded-lg bg-cream-50 hover:bg-sage-50 text-charcoal-800 border border-cream-200 text-[11px] font-semibold transition">肉羹飯 1 碗 (約500g)</button>
                 <button type="button" onclick="fillAiExample('茶葉蛋1顆')" class="px-2 py-1 rounded-lg bg-cream-50 hover:bg-sage-50 text-charcoal-800 border border-cream-200 text-[11px] font-semibold transition">茶葉蛋1顆 (約55g)</button>
                 <button type="button" onclick="fillAiExample('豆漿400ml + 茶葉蛋2顆')" class="px-2 py-1 rounded-lg bg-cream-50 hover:bg-sage-50 text-charcoal-800 border border-cream-200 text-[11px] font-semibold transition">豆漿400ml + 茶葉蛋2顆</button>
-                <button type="button" onclick="fillAiExample('滷味蔬菜豆干+雞胸')" class="px-2 py-1 rounded-lg bg-cream-50 hover:bg-sage-50 text-charcoal-800 border border-cream-200 text-[11px] font-semibold transition">滷味蔬菜豆干+雞胸</button>
-                <button type="button" onclick="fillAiExample('半碗飯+板腱牛排150g')" class="px-2 py-1 rounded-lg bg-cream-50 hover:bg-sage-50 text-charcoal-800 border border-cream-200 text-[11px] font-semibold transition">半碗飯+板腱牛排150g</button>
+                <button type="button" onclick="fillAiExample('雞腿便當')" class="px-2 py-1 rounded-lg bg-cream-50 hover:bg-sage-50 text-charcoal-800 border border-cream-200 text-[11px] font-semibold transition">雞腿便當 (約580g)</button>
               </div>
 
               <!-- 食物描述輸入 -->
               <div>
                 <label for="ai-food-prompt" class="sr-only">食物描述</label>
-                <textarea id="ai-food-prompt" rows="2" placeholder="輸入食物或營養標示說明，例如：茶葉蛋1顆、無糖拿鐵、半碗飯＋舒肥雞胸肉..." class="w-full bg-cream-50 p-3 rounded-2xl border border-cream-200 text-xs sm:text-sm text-charcoal-900 placeholder:text-charcoal-700/60 focus:outline-none focus:border-sage-500"></textarea>
+                <textarea id="ai-food-prompt" rows="2" placeholder="輸入食物或營養標示說明，例如：肉羹飯、茶葉蛋1顆、無糖豆漿粉拿鐵、半碗飯＋板腱牛排150g..." class="w-full bg-cream-50 p-3 rounded-2xl border border-cream-200 text-xs sm:text-sm text-charcoal-900 placeholder:text-charcoal-700/60 focus:outline-none focus:border-sage-500"></textarea>
               </div>
 
               <!-- 照片上傳與計算按鈕 -->
@@ -419,7 +421,7 @@
                 <span>正在估算份量與三大營養素...</span>
               </div>
 
-              <!-- AI 結果卡片（可調整 1 份基準克數、實吃克數、份量倍率與三大營養素） -->
+              <!-- AI 結果卡片 -->
               <div id="ai-result-card" class="hidden bg-white p-3.5 rounded-2xl border-2 border-sage-200 space-y-3">
                 <div class="flex items-start justify-between gap-2 border-b border-cream-200 pb-2">
                   <div class="flex-1 space-y-1">
@@ -427,12 +429,12 @@
                     <input type="text" id="ai-res-name" aria-label="餐點名稱" class="w-full text-sm font-extrabold text-charcoal-900 bg-cream-50 px-2.5 py-1 rounded-lg border border-cream-200 focus:outline-none focus:border-sage-500" />
                   </div>
                   <div class="text-right shrink-0">
-                    <span id="ai-portion-label" class="block text-[11px] font-semibold text-charcoal-700">單份基準：1 份 (55g)</span>
-                    <span class="text-sm font-extrabold text-warm-600"><span id="ai-res-calories">75</span> kcal</span>
+                    <span id="ai-portion-label" class="block text-[11px] font-semibold text-charcoal-700">單份基準：1 份 (500g)</span>
+                    <span class="text-sm font-extrabold text-warm-600"><span id="ai-res-calories">560</span> kcal</span>
                   </div>
                 </div>
 
-                <!-- 1 份基準克數 & 實吃克數比例換算 -->
+                <!-- 1 份基準克數 & 實吃克數並排連動 -->
                 <div class="bg-cream-50 p-2.5 rounded-xl border border-cream-200 space-y-2">
                   <div class="flex items-center justify-between text-xs">
                     <span class="font-bold text-sage-700">⚖️ 單份 / 營養標示克數換算</span>
@@ -441,11 +443,11 @@
                   <div class="grid grid-cols-2 gap-2">
                     <div>
                       <label for="ai-base-grams" class="block text-[11px] font-semibold text-charcoal-700 mb-0.5">1 份基準克數 (g)</label>
-                      <input type="number" step="1" min="1" id="ai-base-grams" value="55" oninput="applyAiBaseGramsChange()" class="w-full bg-white px-2.5 py-1 rounded-lg border border-cream-200 text-xs font-bold text-charcoal-900 focus:outline-none focus:border-sage-500" />
+                      <input type="number" step="1" min="1" id="ai-base-grams" value="500" oninput="applyAiBaseGramsChange()" class="w-full bg-white px-2.5 py-1 rounded-lg border border-cream-200 text-xs font-bold text-charcoal-900 focus:outline-none focus:border-sage-500" />
                     </div>
                     <div>
                       <label for="ai-actual-grams" class="block text-[11px] font-semibold text-warm-600 mb-0.5">實吃克數 (g)</label>
-                      <input type="number" step="1" min="0" id="ai-actual-grams" value="55" oninput="applyAiActualGramsChange()" class="w-full bg-white px-2.5 py-1 rounded-lg border border-warm-300 text-xs font-extrabold text-warm-600 focus:outline-none focus:border-warm-500" />
+                      <input type="number" step="1" min="0" id="ai-actual-grams" value="500" oninput="applyAiActualGramsChange()" class="w-full bg-white px-2.5 py-1 rounded-lg border border-warm-300 text-xs font-extrabold text-warm-600 focus:outline-none focus:border-warm-500" />
                     </div>
                   </div>
                 </div>
@@ -633,6 +635,7 @@
               <i data-lucide="scale" class="w-4 h-4 text-sage-600"></i>
               近 14 日體重變化曲線 (kg)
             </h3>
+            <span id="chart-target-weight-badge" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-warm-50 text-warm-600 border border-warm-200">目標：47.0 kg</span>
           </div>
           <div class="chart-box">
             <canvas id="weightTrendChart"></canvas>
@@ -640,32 +643,128 @@
         </div>
       </div>
 
-      <!-- 資料匯出與備份還原 -->
-      <div class="bg-white rounded-3xl p-5 border border-cream-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-        <div>
-          <h3 class="text-sm font-extrabold text-charcoal-900">資料匯出與備份管理</h3>
-          <p class="text-xs text-charcoal-700 mt-0.5">所有紀錄皆保存在您的瀏覽器本機，可匯出 CSV 試算表或 JSON 完整備份檔。</p>
+      <!-- 資料匯出、備份還原與清除範例／全部紀錄 -->
+      <div class="bg-white rounded-3xl p-5 border border-cream-200 space-y-3">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+          <div>
+            <h3 class="text-sm font-extrabold text-charcoal-900">資料匯出、備份與紀錄清理</h3>
+            <p class="text-xs text-charcoal-700 mt-0.5">系統會自動相容遷移舊版瀏覽器紀錄；若先前有範例假資料，可使用右側按鈕一鍵清空。</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" onclick="exportLogsCsv()" class="px-3.5 py-2 rounded-xl bg-sage-500 hover:bg-sage-600 text-white text-xs font-bold transition flex items-center gap-1.5">
+              <i data-lucide="file-spreadsheet" class="w-4 h-4"></i>
+              <span>匯出 CSV</span>
+            </button>
+            <button type="button" onclick="exportBackupJson()" class="px-3.5 py-2 rounded-xl bg-cream-100 hover:bg-cream-200 text-charcoal-800 border border-cream-200 text-xs font-bold transition flex items-center gap-1.5">
+              <i data-lucide="download" class="w-4 h-4"></i>
+              <span>匯出 JSON 備份</span>
+            </button>
+            <label class="cursor-pointer px-3.5 py-2 rounded-xl bg-cream-100 hover:bg-cream-200 text-charcoal-800 border border-cream-200 text-xs font-bold transition flex items-center gap-1.5">
+              <i data-lucide="upload" class="w-4 h-4"></i>
+              <span>匯入還原 JSON</span>
+              <input type="file" accept=".json,application/json" onchange="importBackupJson(event)" class="hidden" />
+            </label>
+            <button type="button" id="clear-all-logs-btn" onclick="handleClearAllLogsClick()" class="px-3.5 py-2 rounded-xl bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 text-xs font-extrabold transition flex items-center gap-1.5">
+              <i data-lucide="trash-2" class="w-4 h-4"></i>
+              <span>清除範例／全部紀錄</span>
+            </button>
+          </div>
         </div>
-        <div class="flex flex-wrap items-center gap-2">
-          <button type="button" onclick="exportLogsCsv()" class="px-3.5 py-2 rounded-xl bg-sage-500 hover:bg-sage-600 text-white text-xs font-bold transition flex items-center gap-1.5">
-            <i data-lucide="file-spreadsheet" class="w-4 h-4"></i>
-            <span>匯出 CSV</span>
-          </button>
-          <button type="button" onclick="exportBackupJson()" class="px-3.5 py-2 rounded-xl bg-cream-100 hover:bg-cream-200 text-charcoal-800 border border-cream-200 text-xs font-bold transition flex items-center gap-1.5">
-            <i data-lucide="download" class="w-4 h-4"></i>
-            <span>下載 JSON 備份</span>
-          </button>
-          <label class="cursor-pointer px-3.5 py-2 rounded-xl bg-cream-100 hover:bg-cream-200 text-charcoal-800 border border-cream-200 text-xs font-bold transition flex items-center gap-1.5">
-            <i data-lucide="upload" class="w-4 h-4"></i>
-            <span>還原 JSON</span>
-            <input type="file" accept=".json,application/json" onchange="importBackupJson(event)" class="hidden" />
-          </label>
+        <!-- 內嵌二次確認列（不使用 window.confirm） -->
+        <div id="clear-logs-confirm-bar" class="hidden items-center justify-between gap-3 bg-red-50 border border-red-200 rounded-2xl px-4 py-2.5 text-xs">
+          <span class="font-bold text-red-800">確定要清除所有已儲存的飲食、運動與體重紀錄嗎？（目標設定與每週排程會保留）</span>
+          <div class="flex items-center gap-2 shrink-0">
+            <button type="button" onclick="cancelClearAllLogs()" class="px-3 py-1 rounded-xl bg-white text-charcoal-800 border border-cream-200 font-bold">取消</button>
+            <button type="button" onclick="confirmClearAllLogs()" class="px-3 py-1 rounded-xl bg-red-600 hover:bg-red-700 text-white font-extrabold">確認清除</button>
+          </div>
         </div>
       </div>
     </section>
 
     <!-- ==================== 分頁 3：目標設定 ==================== -->
     <section id="tab-settings" class="hidden space-y-6">
+      <!-- 目標體重與減重期程／每週減重公斤數雙向換算卡 -->
+      <div class="bg-white rounded-3xl p-5 border border-cream-200 space-y-4">
+        <div class="border-b border-cream-200 pb-3">
+          <h2 class="text-base font-extrabold text-charcoal-900 flex items-center gap-2">
+            <i data-lucide="target" class="w-5 h-5 text-warm-500"></i>
+            目標體重與減重期程規劃
+          </h2>
+          <p class="text-xs text-charcoal-700 mt-0.5">
+            輸入目前體重與目標體重，可選擇「依每週減重公斤數計算」或「依減重期程反算」，協助掌握預計完成週數與每日能量差參考。
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div class="bg-cream-50 p-3.5 rounded-2xl border border-cream-200">
+            <label for="goal-current-weight-input" class="block text-xs font-bold text-charcoal-800 mb-1">目前體重 (kg)</label>
+            <input type="number" step="0.1" min="25" max="250" id="goal-current-weight-input" value="50" oninput="onGoalPlannerInputsChange()" class="w-full bg-white px-3 py-2 rounded-xl border border-cream-200 text-sm font-extrabold text-charcoal-900" />
+          </div>
+
+          <div class="bg-cream-50 p-3.5 rounded-2xl border border-cream-200">
+            <label for="goal-target-weight-input" class="block text-xs font-bold text-charcoal-800 mb-1">目標體重 (kg)</label>
+            <input type="number" step="0.1" min="25" max="250" id="goal-target-weight-input" value="47" oninput="onGoalPlannerInputsChange()" class="w-full bg-white px-3 py-2 rounded-xl border border-cream-200 text-sm font-extrabold text-warm-600" />
+          </div>
+
+          <div class="bg-cream-50 p-3.5 rounded-2xl border border-cream-200">
+            <span class="block text-xs font-bold text-charcoal-800 mb-1">試算模式</span>
+            <div class="grid grid-cols-2 gap-1.5 bg-cream-100 p-1 rounded-xl border border-cream-200">
+              <button type="button" id="pace-mode-weekly" onclick="setPaceCalcMode('weekly')" class="py-1.5 px-2 rounded-lg text-xs font-bold bg-sage-500 text-white transition">
+                每週減幾 kg
+              </button>
+              <button type="button" id="pace-mode-timeline" onclick="setPaceCalcMode('timeline')" class="py-1.5 px-2 rounded-lg text-xs font-bold text-charcoal-700 hover:bg-white/70 transition">
+                自選減重期程
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 模式 A：依每週減重公斤數 -->
+        <div id="panel-pace-weekly" class="bg-cream-50 p-4 rounded-2xl border border-cream-200 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="text-xs font-extrabold text-charcoal-900">選擇每週預計減重速度：</span>
+            <div class="flex flex-wrap items-center gap-1.5">
+              <button type="button" onclick="selectWeeklyLossPreset(0.25)" class="px-3 py-1 rounded-xl bg-white hover:bg-sage-50 border border-cream-200 text-xs font-bold text-charcoal-800">0.25 kg/週</button>
+              <button type="button" onclick="selectWeeklyLossPreset(0.3)" class="px-3 py-1 rounded-xl bg-white hover:bg-sage-50 border border-cream-200 text-xs font-bold text-charcoal-800">0.3 kg/週</button>
+              <button type="button" onclick="selectWeeklyLossPreset(0.5)" class="px-3 py-1 rounded-xl bg-white hover:bg-sage-50 border border-cream-200 text-xs font-bold text-charcoal-800">0.5 kg/週</button>
+            </div>
+          </div>
+          <div class="flex items-center gap-2">
+            <label for="weekly-loss-kg-input" class="text-xs font-bold text-charcoal-700">每週減重 (kg/週)：</label>
+            <input type="number" step="0.05" min="0.05" max="2.5" id="weekly-loss-kg-input" value="0.3" oninput="onGoalPlannerInputsChange()" class="w-28 bg-white px-3 py-1.5 rounded-xl border border-cream-200 text-sm font-extrabold text-charcoal-900" />
+          </div>
+        </div>
+
+        <!-- 模式 B：依減重期程反算 -->
+        <div id="panel-pace-timeline" class="hidden bg-cream-50 p-4 rounded-2xl border border-cream-200 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="text-xs font-extrabold text-charcoal-900">選擇減重期程或指定目標日期：</span>
+            <div class="flex flex-wrap items-center gap-1.5">
+              <button type="button" onclick="selectTimelineWeeksPreset(4)" class="px-3 py-1 rounded-xl bg-white hover:bg-sage-50 border border-cream-200 text-xs font-bold text-charcoal-800">4 週</button>
+              <button type="button" onclick="selectTimelineWeeksPreset(6)" class="px-3 py-1 rounded-xl bg-white hover:bg-sage-50 border border-cream-200 text-xs font-bold text-charcoal-800">6 週</button>
+              <button type="button" onclick="selectTimelineWeeksPreset(8)" class="px-3 py-1 rounded-xl bg-white hover:bg-sage-50 border border-cream-200 text-xs font-bold text-charcoal-800">8 週</button>
+              <button type="button" onclick="selectTimelineWeeksPreset(12)" class="px-3 py-1 rounded-xl bg-white hover:bg-sage-50 border border-cream-200 text-xs font-bold text-charcoal-800">12 週</button>
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div class="flex items-center gap-2">
+              <label for="timeline-weeks-input" class="text-xs font-bold text-charcoal-700 shrink-0">期程週數：</label>
+              <input type="number" step="1" min="1" max="104" id="timeline-weeks-input" value="8" oninput="onTimelineWeeksChange()" class="w-24 bg-white px-3 py-1.5 rounded-xl border border-cream-200 text-sm font-extrabold text-charcoal-900" />
+              <span class="text-xs font-semibold text-charcoal-700">週</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <label for="timeline-target-date-input" class="text-xs font-bold text-charcoal-700 shrink-0">或目標日期：</label>
+              <input type="date" id="timeline-target-date-input" onchange="onTimelineDateChange(this.value)" class="flex-1 bg-white px-3 py-1.5 rounded-xl border border-cream-200 text-xs font-bold text-charcoal-900" />
+            </div>
+          </div>
+        </div>
+
+        <!-- 試算結果輸出區 -->
+        <div id="goal-pace-summary-box" class="grid grid-cols-2 lg:grid-cols-4 gap-3 bg-sage-50/70 p-3.5 rounded-2xl border border-sage-200"></div>
+        <p id="goal-pace-health-tip" class="text-xs font-semibold text-charcoal-700 bg-cream-50 px-3.5 py-2 rounded-xl border border-cream-200"></p>
+      </div>
+
+      <!-- 每公斤體重營養素建議計算機與目標微調卡 -->
       <div class="bg-white rounded-3xl p-5 border border-cream-200 space-y-5">
         <div class="border-b border-cream-200 pb-3.5">
           <h2 class="text-base font-extrabold text-charcoal-900 flex items-center gap-2">
@@ -677,10 +776,10 @@
           </p>
         </div>
 
-        <!-- 體重與目標選擇 -->
+        <!-- 體重、目標與一鍵套用 -->
         <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
           <div class="bg-cream-50 p-4 rounded-2xl border border-cream-200">
-            <label for="setting-weight-input" class="block text-xs font-bold text-charcoal-800 mb-1.5">基準體重 (kg)</label>
+            <label for="setting-weight-input" class="block text-xs font-bold text-charcoal-800 mb-1.5">計算基準體重 (kg)</label>
             <input type="number" step="0.5" min="25" max="250" id="setting-weight-input" value="50" onchange="recalculateFromBodyWeight()" class="w-full bg-white px-3 py-2 rounded-xl border border-cream-200 text-sm font-extrabold text-charcoal-900" />
           </div>
 
@@ -702,12 +801,23 @@
           </div>
         </div>
 
+        <!-- 選填 Gemini API Key 設定 -->
+        <div class="bg-cream-50 p-4 rounded-2xl border border-cream-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <div class="space-y-0.5">
+            <label for="setting-gemini-key" class="block text-xs font-bold text-charcoal-900">選填 Gemini API Key（即時影像與料理分析）</label>
+            <p class="text-[11px] text-charcoal-700">未填寫時自動使用內建台灣外食與單品估算引擎；填寫後可結合 Gemini 分析照片與文字。</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <input type="password" id="setting-gemini-key" placeholder="AIza..." onchange="saveGeminiKey(this.value)" class="w-48 sm:w-60 bg-white px-3 py-1.5 rounded-xl border border-cream-200 text-xs font-semibold text-charcoal-900" />
+          </div>
+        </div>
+
         <!-- 高 / 中 / 低碳日手動微調卡片 -->
         <div id="target-modes-editor-grid" class="grid grid-cols-1 lg:grid-cols-3 gap-4"></div>
 
         <div class="flex justify-end">
           <button type="button" onclick="saveManualTargets()" class="px-5 py-2.5 rounded-2xl bg-warm-500 hover:bg-warm-600 text-white text-xs sm:text-sm font-extrabold transition">
-            儲存自訂營養素目標
+            儲存目標設定與減重期程
           </button>
         </div>
       </div>
@@ -775,8 +885,19 @@
   </div>
 
   <script>
-    // ==================== 常數與預設資料 ====================
-    const STORAGE_KEY = 'carb_cycling_tracker_v3_state';
+    // ==================== 儲存鍵與相容遷移常數 ====================
+    const PRIMARY_STORAGE_KEY = 'carb_cycling_tracker_v4_state';
+    const COMPAT_STORAGE_KEYS = [
+      'carb_cycling_tracker_v4_state',
+      'carb_cycling_tracker_v3_state',
+      'carb_cycling_tracker_v2_state',
+      'carb_cycle_tracker_v1',
+      'carb_tracker_state_v1',
+      'carb_cycle_data',
+      'carb_cycling_state',
+      'carb_tracker_data'
+    ];
+
     const MEAL_TYPES = ['早餐', '午餐', '晚餐', '點心／運動補給'];
     const WEEKDAY_NAMES = ['週日', '週一', '週二', '週三', '週四', '週五', '週六'];
 
@@ -788,7 +909,7 @@
         badgeClass: 'bg-warm-100 text-warm-600',
         cardClass: 'bg-warm-50 border-warm-200 text-warm-600',
         ringColor: '#D97742',
-        hint: '高碳日適合登山健行或高強度訓練，優先補充優質澱粉回補肝醣並維持足夠蛋白質。'
+        hint: '高碳日適合長時間或高強度訓練，優先安排原型澱粉回補肝醣並搭配足量蛋白質。'
       },
       medium: {
         key: 'medium',
@@ -797,7 +918,7 @@
         badgeClass: 'bg-sage-100 text-sage-700',
         cardClass: 'bg-sage-50 border-sage-200 text-sage-700',
         ringColor: '#4A6B5D',
-        hint: '中碳日適合中等強度訓練或日常活動，適量原型澱粉搭配高蛋白與蔬菜纖維。'
+        hint: '中碳日適合坡度跑步、階梯機、踏階或中等肌力訓練，適量原型澱粉搭配高蛋白與蔬菜。'
       },
       low: {
         key: 'low',
@@ -806,11 +927,11 @@
         badgeClass: 'bg-cream-200 text-charcoal-800',
         cardClass: 'bg-cream-100 border-cream-200 text-charcoal-800',
         ringColor: '#5B7B6D',
-        hint: '低碳日以充足蛋白質、蔬菜與適度健康脂肪維持飽足感，控制精製與高碳澱粉攝取。'
+        hint: '低碳日適合休息、伸展放鬆或輕鬆散步，以蛋白質、蔬菜纖維與好油脂維持飽足感。'
       }
     };
 
-    // 四種目標對應每週排程 (0=週日 ~ 6=週六)
+    // 參考圖表標準：四種目標對應每週排程 (0=週日 ~ 6=週六)
     const GOAL_WEEKLY_TEMPLATES = {
       fast_fat_loss: {
         label: '快速減脂 (1高 3中 3低)',
@@ -830,25 +951,32 @@
       }
     };
 
-    // 台灣原型食物預設庫 (合理單份克數，例如茶葉蛋 1 顆約 55g、碳水 0.8g、蛋白 7.0g、脂肪 4.8g、熱量 75 kcal)
+    // 台灣原型食物與常見外食預設庫（茶葉蛋 1 顆約 55g、肉羹飯 1 碗約 500g）
     const DEFAULT_PRESET_FOODS = [
       { id: 'f1', name: '茶葉蛋 1 顆', grams: 55, carb: 0.8, protein: 7.0, fat: 4.8 },
       { id: 'f2', name: '無糖豆漿 400ml', grams: 400, carb: 6.4, protein: 14.0, fat: 7.2 },
-      { id: 'f3', name: '無糖拿鐵', grams: 250, carb: 11.0, protein: 7.5, fat: 7.5 },
+      { id: 'f3', name: '無糖豆漿粉拿鐵', grams: 280, carb: 10.5, protein: 11.0, fat: 7.0 },
       { id: 'f4', name: '芭蕉 1 根', grams: 110, carb: 25.0, protein: 1.2, fat: 0.3 },
       { id: 'f5', name: '半碗飯', grams: 80, carb: 22.4, protein: 2.0, fat: 0.2 },
       { id: 'f6', name: '地瓜 150g', grams: 150, carb: 36.0, protein: 2.2, fat: 0.4 },
       { id: 'f7', name: '舒肥雞胸肉 100g', grams: 100, carb: 1.0, protein: 23.0, fat: 1.8 },
       { id: 'f8', name: '板腱牛排 150g', grams: 150, carb: 0.0, protein: 31.5, fat: 12.0 },
-      { id: 'f9', name: '滷味蔬菜豆干', grams: 200, carb: 12.0, protein: 16.5, fat: 7.5 }
+      { id: 'f9', name: '滷味蔬菜豆干', grams: 200, carb: 12.0, protein: 16.5, fat: 7.5 },
+      { id: 'f10', name: '肉羹飯 1 碗', grams: 500, carb: 72.0, protein: 16.0, fat: 21.0 }
     ];
 
     let appState = {
       settings: {
         weight: 50,
+        targetWeight: 47,
+        paceCalcMode: 'weekly', // 'weekly' | 'timeline'
+        weeklyLossKg: 0.3,
+        timelineWeeks: 8,
+        timelineTargetDate: '',
         goal: 'fat_loss',
         exerciseCreditRatio: 1,
         mealSplit: '55_45',
+        geminiApiKey: '',
         targets: {
           high: { carb: 125, protein: 80, fat: 40 },
           medium: { carb: 75, protein: 80, fat: 48 },
@@ -857,7 +985,7 @@
       },
       weeklySchedule: { ...GOAL_WEEKLY_TEMPLATES.fat_loss.schedule },
       presetFoods: DEFAULT_PRESET_FOODS.map(item => ({ ...item })),
-      logs: {}
+      logs: {} // 全新啟動預設為空白，不塞範例假資料
     };
 
     let currentDate = formatLocalDate(new Date());
@@ -867,7 +995,7 @@
     let nutritionChartInstance = null;
     let weightChartInstance = null;
 
-    // ==================== 工具函式 ====================
+    // ==================== 工具與資料儲存遷移 ====================
     function formatLocalDate(dateObj) {
       const y = dateObj.getFullYear();
       const m = String(dateObj.getMonth() + 1).padStart(2, '0');
@@ -908,98 +1036,127 @@
 
     function saveState() {
       try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+        localStorage.setItem(PRIMARY_STORAGE_KEY, JSON.stringify(appState));
       } catch (err) {
         console.error('儲存本機資料失敗：', err);
       }
     }
 
-    function loadState() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) {
-          seedInitialDemoLogs();
-          return;
-        }
-        const parsed = JSON.parse(raw);
-        if (parsed && typeof parsed === 'object') {
-          appState = {
-            settings: {
-              weight: Number(parsed.settings?.weight) || 50,
-              goal: parsed.settings?.goal || 'fat_loss',
-              exerciseCreditRatio: typeof parsed.settings?.exerciseCreditRatio === 'number' ? parsed.settings.exerciseCreditRatio : 1,
-              mealSplit: parsed.settings?.mealSplit || '55_45',
-              targets: {
-                high: parsed.settings?.targets?.high || { carb: 125, protein: 80, fat: 40 },
-                medium: parsed.settings?.targets?.medium || { carb: 75, protein: 80, fat: 48 },
-                low: parsed.settings?.targets?.low || { carb: 40, protein: 80, fat: 55 }
-              }
-            },
-            weeklySchedule: parsed.weeklySchedule || { ...GOAL_WEEKLY_TEMPLATES.fat_loss.schedule },
-            presetFoods: Array.isArray(parsed.presetFoods) && parsed.presetFoods.length > 0
-              ? parsed.presetFoods
-              : DEFAULT_PRESET_FOODS.map(item => ({ ...item })),
-            logs: parsed.logs && typeof parsed.logs === 'object' ? parsed.logs : {}
-          };
-        }
-      } catch (err) {
-        console.error('讀取本機資料失敗，改用預設值：', err);
-        seedInitialDemoLogs();
-      }
+    function normalizeMealType(rawType) {
+      if (!rawType) return '午餐';
+      if (MEAL_TYPES.includes(rawType)) return rawType;
+      const t = String(rawType).toLowerCase();
+      if (t.includes('break') || t.includes('早')) return '早餐';
+      if (t.includes('lunch') || t.includes('午')) return '午餐';
+      if (t.includes('dinner') || t.includes('晚')) return '晚餐';
+      return '點心／運動補給';
     }
 
-    function seedInitialDemoLogs() {
-      const today = new Date();
-      const samples = [
-        {
-          offset: -3,
-          mode: 'high',
-          weight: 50.4,
-          water: 1850,
-          exerciseKcal: 240,
-          meals: [
-            { id: 'd_3_1', type: '早餐', name: '無糖豆漿 400ml', carb: 6.4, protein: 14.0, fat: 7.2 },
-            { id: 'd_3_2', type: '早餐', name: '茶葉蛋 1 顆', carb: 0.8, protein: 7.0, fat: 4.8 },
-            { id: 'd_3_3', type: '午餐', name: '地瓜 150g', carb: 36.0, protein: 2.2, fat: 0.4 },
-            { id: 'd_3_4', type: '午餐', name: '舒肥雞胸肉 100g', carb: 1.0, protein: 23.0, fat: 1.8 }
-          ]
-        },
-        {
-          offset: -2,
-          mode: 'medium',
-          weight: 50.3,
-          water: 1750,
-          exerciseKcal: 120,
-          meals: [
-            { id: 'd_2_1', type: '早餐', name: '無糖拿鐵', carb: 11.0, protein: 7.5, fat: 7.5 },
-            { id: 'd_2_2', type: '午餐', name: '半碗飯', carb: 22.4, protein: 2.0, fat: 0.2 },
-            { id: 'd_2_3', type: '午餐', name: '板腱牛排 150g', carb: 0.0, protein: 31.5, fat: 12.0 }
-          ]
-        },
-        {
-          offset: -1,
-          mode: 'low',
-          weight: 50.1,
-          water: 1800,
-          exerciseKcal: 0,
-          meals: [
-            { id: 'd_1_1', type: '早餐', name: '茶葉蛋 1 顆', carb: 0.8, protein: 7.0, fat: 4.8 },
-            { id: 'd_1_2', type: '午餐', name: '滷味蔬菜豆干', carb: 12.0, protein: 16.5, fat: 7.5 },
-            { id: 'd_1_3', type: '晚餐', name: '舒肥雞胸肉 100g', carb: 1.0, protein: 23.0, fat: 1.8 }
-          ]
-        }
-      ];
+    function normalizeDayMode(rawMode) {
+      if (!rawMode) return 'medium';
+      const m = String(rawMode).toLowerCase();
+      if (m === 'high' || m.includes('高')) return 'high';
+      if (m === 'low' || m.includes('低')) return 'low';
+      return 'medium';
+    }
 
-      samples.forEach(s => {
-        const dStr = formatDateOffset(today, s.offset);
-        appState.logs[dStr] = {
-          mode: s.mode,
-          weight: s.weight,
-          water: s.water,
-          exerciseKcal: s.exerciseKcal,
-          meals: s.meals
-        };
+    // 自動相容遷移既有瀏覽器紀錄，若無既有紀錄則保持乾淨空白（不塞假資料）
+    function loadState() {
+      let mergedLogs = {};
+      let mergedSettings = { ...appState.settings };
+      let mergedSchedule = { ...appState.weeklySchedule };
+      let mergedPresets = DEFAULT_PRESET_FOODS.map(item => ({ ...item }));
+      let foundAnySaved = false;
+
+      const scanOrder = [...COMPAT_STORAGE_KEYS].reverse();
+
+      scanOrder.forEach(key => {
+        try {
+          const raw = localStorage.getItem(key);
+          if (!raw) return;
+          const parsed = JSON.parse(raw);
+          if (!parsed || typeof parsed !== 'object') return;
+          foundAnySaved = true;
+
+          if (parsed.settings && typeof parsed.settings === 'object') {
+            mergedSettings = {
+              ...mergedSettings,
+              ...parsed.settings,
+              targets: {
+                high: { ...mergedSettings.targets.high, ...(parsed.settings.targets?.high || {}) },
+                medium: { ...mergedSettings.targets.medium, ...(parsed.settings.targets?.medium || {}) },
+                low: { ...mergedSettings.targets.low, ...(parsed.settings.targets?.low || {}) }
+              }
+            };
+          }
+
+          if (parsed.weeklySchedule && typeof parsed.weeklySchedule === 'object') {
+            mergedSchedule = { ...mergedSchedule, ...parsed.weeklySchedule };
+          }
+
+          if (Array.isArray(parsed.presetFoods) && parsed.presetFoods.length > 0) {
+            mergedPresets = parsed.presetFoods;
+          } else if (Array.isArray(parsed.customFoods) && parsed.customFoods.length > 0) {
+            mergedPresets = [...parsed.customFoods, ...mergedPresets];
+          }
+
+          const rawLogs = parsed.logs || parsed.dailyLogs || parsed.days || parsed.records;
+          if (rawLogs && typeof rawLogs === 'object') {
+            Object.keys(rawLogs).forEach(dateKey => {
+              const entry = rawLogs[dateKey];
+              if (!entry || typeof entry !== 'object') return;
+
+              const mealsSource = Array.isArray(entry.meals)
+                ? entry.meals
+                : (Array.isArray(entry.items) ? entry.items : (Array.isArray(entry.foods) ? entry.foods : []));
+
+              const normalizedMeals = mealsSource.map((m, idx) => ({
+                id: m.id || `migrated_${dateKey}_${idx}`,
+                type: normalizeMealType(m.type || m.mealType || m.meal),
+                name: m.name || m.foodName || m.title || '已紀錄餐點',
+                carb: Number(m.carb ?? m.carbs ?? m.carbohydrates ?? 0) || 0,
+                protein: Number(m.protein ?? m.proteins ?? 0) || 0,
+                fat: Number(m.fat ?? m.fats ?? 0) || 0
+              }));
+
+              const prev = mergedLogs[dateKey];
+              mergedLogs[dateKey] = {
+                mode: normalizeDayMode(entry.mode || entry.carbMode || prev?.mode),
+                weight: entry.weight !== '' && entry.weight !== undefined && entry.weight !== null
+                  ? entry.weight
+                  : (prev?.weight ?? ''),
+                water: Number(entry.water ?? entry.waterMl ?? prev?.water ?? 0) || 0,
+                exerciseKcal: Number(entry.exerciseKcal ?? entry.exercise ?? entry.exerciseCalories ?? prev?.exerciseKcal ?? 0) || 0,
+                meals: normalizedMeals.length > 0 ? normalizedMeals : (prev?.meals || [])
+              };
+            });
+          }
+        } catch (err) {
+          console.error(`讀取儲存鍵 ${key} 失敗：`, err);
+        }
       });
+
+      const defaultTargetDate = formatDateOffset(new Date(), (Number(mergedSettings.timelineWeeks) || 8) * 7);
+
+      appState = {
+        settings: {
+          weight: Number(mergedSettings.weight) || 50,
+          targetWeight: Number(mergedSettings.targetWeight) || 47,
+          paceCalcMode: mergedSettings.paceCalcMode === 'timeline' ? 'timeline' : 'weekly',
+          weeklyLossKg: Math.max(0.05, Number(mergedSettings.weeklyLossKg) || 0.3),
+          timelineWeeks: Math.max(1, Number(mergedSettings.timelineWeeks) || 8),
+          timelineTargetDate: mergedSettings.timelineTargetDate || defaultTargetDate,
+          goal: mergedSettings.goal || 'fat_loss',
+          exerciseCreditRatio: typeof mergedSettings.exerciseCreditRatio === 'number' ? mergedSettings.exerciseCreditRatio : 1,
+          mealSplit: mergedSettings.mealSplit || '55_45',
+          geminiApiKey: mergedSettings.geminiApiKey || '',
+          targets: mergedSettings.targets
+        },
+        weeklySchedule: mergedSchedule,
+        presetFoods: mergedPresets,
+        logs: foundAnySaved ? mergedLogs : {}
+      };
+
       saveState();
     }
 
@@ -1069,7 +1226,7 @@
       showToast(`已切換為${MODE_META[modeKey].label}`);
     }
 
-    // ==================== 今日儀表板渲染 ====================
+    // ==================== 今日儀表板與運動建議渲染 ====================
     function renderTodayDashboard() {
       const log = ensureDateLog(currentDate);
       const dateObj = parseLocalDate(currentDate);
@@ -1077,7 +1234,6 @@
       document.getElementById('current-date-input').value = currentDate;
       document.getElementById('current-weekday-badge').textContent = WEEKDAY_NAMES[dateObj.getDay()];
 
-      // 高/中/低碳模式按鈕狀態
       ['high', 'medium', 'low'].forEach(m => {
         const btn = document.getElementById(`mode-btn-${m}`);
         if (log.mode === m) {
@@ -1162,6 +1318,7 @@
           : 'px-2 py-0.5 rounded-md text-[10px] font-bold text-charcoal-700 hover:bg-cream-100 transition';
       });
 
+      renderWorkoutAdviceCard(log.mode, remCarb, rawExercise);
       renderRemainingAndMealSuggestions({
         mode: log.mode,
         remCal,
@@ -1182,6 +1339,71 @@
       const remEl = document.getElementById(`macro-${type}-rem`);
       remEl.textContent = rem >= 0 ? `(剩 ${rem}g)` : `(超 ${Math.abs(rem)}g)`;
       document.getElementById(`macro-${type}-bar`).style.width = `${pct}%`;
+    }
+
+    function renderWorkoutAdviceCard(mode, remCarb, rawExercise) {
+      const card = document.getElementById('daily-workout-advice-card');
+      if (!card) return;
+
+      let config;
+      if (mode === 'high') {
+        config = {
+          badge: '🔥 高碳日運動建議',
+          title: '適合長時間／高強度登山健行或有氧心肺訓練',
+          desc: '肝醣儲備較充足，建議安排郊山／登山健行、較長距離有氧或高強度心肺訓練；運動前後適度補充原型碳水（如地瓜、芭蕉）與蛋白質，提升耐力並加快恢復。',
+          presetLabel: '登山健行',
+          presetKcal: 220,
+          presetText: '帶入登山健行 (+220 kcal)'
+        };
+      } else if (mode === 'low') {
+        config = {
+          badge: '🥬 低碳日運動建議',
+          title: '適合休息日、伸展放鬆或低強度日常散步',
+          desc: `碳水額度較精簡（目前剩餘碳水 ${remCarb}g），建議以輕鬆散步、瑜珈伸展、滾筒放鬆或低強度日常活動為主，避免高強度耗肝醣訓練造成過度疲勞或飢餓。`,
+          presetLabel: '騎車/日常動',
+          presetKcal: 100,
+          presetText: '帶入輕鬆散步/日常動 (+100 kcal)'
+        };
+      } else {
+        config = {
+          badge: '⚖️ 中碳日運動建議',
+          title: '適合坡度跑步、階梯機、踏階或中等肌力訓練',
+          desc: '碳水處於均衡區間，非常適合安排坡度快走／跑步、階梯機、踏階訓練或中等強度肌力訓練，兼顧訓練表現、肌肉維持與體脂控制。',
+          presetLabel: '心肺/坡度跑',
+          presetKcal: 180,
+          presetText: '帶入坡度/心肺訓練 (+180 kcal)'
+        };
+      }
+
+      card.innerHTML = `
+        <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+          <div class="space-y-1.5">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="text-xs font-extrabold px-2.5 py-0.5 rounded-full ${MODE_META[mode].badgeClass}">${config.badge}</span>
+              <span class="text-[11px] font-bold text-charcoal-700">今日已記錄消耗：${rawExercise.toLocaleString()} kcal</span>
+            </div>
+            <h3 class="text-sm sm:text-base font-extrabold text-charcoal-900">${config.title}</h3>
+            <p class="text-xs text-charcoal-700 leading-relaxed">${config.desc}</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 shrink-0">
+            <button type="button" onclick="addExercisePreset('${config.presetLabel}', ${config.presetKcal})" class="px-3.5 py-2 rounded-xl bg-warm-500 hover:bg-warm-600 text-white text-xs font-extrabold transition flex items-center gap-1.5">
+              <i data-lucide="zap" class="w-4 h-4"></i>
+              <span>${config.presetText}</span>
+            </button>
+            <button type="button" onclick="scrollToExerciseInput()" class="px-3 py-2 rounded-xl bg-cream-100 hover:bg-cream-200 text-charcoal-800 border border-cream-200 text-xs font-bold transition">
+              自訂輸入消耗
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    function scrollToExerciseInput() {
+      const input = document.getElementById('daily-exercise-input');
+      if (input) {
+        input.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        input.focus();
+      }
     }
 
     // ==================== 體重、飲水與運動消耗操作 ====================
@@ -1300,7 +1522,6 @@
         };
       }
 
-      // 中碳日預設
       const items = mealLabel === '午餐'
         ? [
             { name: '半碗飯', grams: 80, carb: 22.4, protein: 2.0, fat: 0.2 },
@@ -1468,7 +1689,7 @@
       showToast(`已將${mealType}建議 (${items.length} 項) 加入今日紀錄`);
     }
 
-    // ==================== AI 智慧計算、單份合理克數與克數／倍率雙向換算 ====================
+    // ==================== AI 智慧計算、台灣外食與單品合理克數引擎 ====================
     function switchInputMode(mode) {
       const aiBtn = document.getElementById('input-mode-ai');
       const manBtn = document.getElementById('input-mode-manual');
@@ -1523,22 +1744,31 @@
       document.getElementById('ai-photo-label').textContent = '上傳食物／營養標示照';
     }
 
-    // 台灣常見食物合理單份克數估算引擎
     function estimateNutritionLocal(promptText, hasImage) {
       const text = (promptText || '').trim();
       const catalog = [
+        // 整碗／整份台灣外食
+        { keys: ['肉羹飯', '肉羹'], name: '肉羹飯 1 碗', grams: 500, c: 72.0, p: 16.0, f: 21.0 },
+        { keys: ['雞腿便當', '排骨便當', '便當'], name: '雞腿便當 1 份', grams: 580, c: 86.0, p: 32.0, f: 28.0 },
+        { keys: ['滷肉飯'], name: '滷肉飯小碗', grams: 220, c: 44.0, p: 9.5, f: 14.5 },
+        { keys: ['炒飯', '燴飯'], name: '台式炒飯 1 盤', grams: 480, c: 76.0, p: 17.0, f: 22.0 },
+        { keys: ['牛肉麵', '拉麵', '鍋燒意麵', '意麵'], name: '麵食 1 碗', grams: 520, c: 68.0, p: 22.0, f: 16.0 },
+        { keys: ['鹹酥雞', '鹽酥雞'], name: '鹹酥雞 1 份', grams: 220, c: 16.0, p: 28.0, f: 26.0 },
+        { keys: ['披薩', '比薩'], name: '披薩 2 片', grams: 220, c: 52.0, p: 18.0, f: 19.0 },
+
+        // 單品與原型食材（茶葉蛋 1 顆約 55g）
         { keys: ['茶葉蛋2', '2顆蛋', '兩顆茶葉蛋'], name: '茶葉蛋 2 顆', grams: 110, c: 1.6, p: 14.0, f: 9.6 },
         { keys: ['茶葉蛋', '水煮蛋', '滷蛋'], name: '茶葉蛋 1 顆', grams: 55, c: 0.8, p: 7.0, f: 4.8 },
         { keys: ['豆漿400', '無糖豆漿'], name: '無糖豆漿 400ml', grams: 400, c: 6.4, p: 14.0, f: 7.2 },
-        { keys: ['拿鐵'], name: '無糖拿鐵', grams: 250, c: 11.0, p: 7.5, f: 7.5 },
+        { keys: ['豆漿粉拿鐵', '無糖拿鐵', '拿鐵'], name: '無糖豆漿粉拿鐵', grams: 280, c: 10.5, p: 11.0, f: 7.0 },
         { keys: ['芭蕉', '香蕉'], name: '芭蕉 1 根', grams: 110, c: 25.0, p: 1.2, f: 0.3 },
         { keys: ['半碗飯'], name: '半碗飯', grams: 80, c: 22.4, p: 2.0, f: 0.2 },
         { keys: ['一碗飯', '白飯'], name: '白飯一碗', grams: 160, c: 44.8, p: 4.0, f: 0.4 },
         { keys: ['地瓜'], name: '地瓜 150g', grams: 150, c: 36.0, p: 2.2, f: 0.4 },
-        { keys: ['雞胸'], name: '舒肥雞胸肉 100g', grams: 100, c: 1.0, p: 23.0, f: 1.8 },
+        { keys: ['雞胸'], name: '舒肥雞胸肉 100g', grams: 100, c: 1.0, p: 23.0, fat: 1.8 },
         { keys: ['板腱牛排', '牛排'], name: '板腱牛排 150g', grams: 150, c: 0.0, p: 31.5, f: 12.0 },
         { keys: ['滷味', '蔬菜豆干'], name: '滷味蔬菜豆干', grams: 200, c: 12.0, p: 16.5, f: 7.5 }
-      ];
+      ].map(d => ({ ...d, f: d.f ?? d.fat ?? 0 }));
 
       let totalC = 0, totalP = 0, totalF = 0, totalGrams = 0;
       const matched = [];
@@ -1554,17 +1784,40 @@
       });
 
       if (matched.length === 0) {
-        totalC = 15.0;
-        totalP = 14.0;
-        totalF = 6.5;
-        totalGrams = 100;
-        matched.push(text || (hasImage ? '營養標示 / 照片餐點' : '自訂餐點'));
+        const label = text || (hasImage ? '照片餐點' : '自訂餐點');
+        if (/(飯|麵|羹|粥|湯|便當|鍋|米粉|河粉)/.test(label)) {
+          totalGrams = 450;
+          totalC = 62.0;
+          totalP = 18.0;
+          totalF = 16.0;
+        } else if (/(蛋)/.test(label)) {
+          totalGrams = 55;
+          totalC = 0.8;
+          totalP = 7.0;
+          totalF = 4.8;
+        } else if (/(豆漿|牛奶|拿鐵|飲|奶)/.test(label)) {
+          totalGrams = 300;
+          totalC = 9.0;
+          totalP = 11.0;
+          totalF = 6.0;
+        } else if (/(菜|蔬|菇|瓜)/.test(label)) {
+          totalGrams = 180;
+          totalC = 8.0;
+          totalP = 4.0;
+          totalF = 3.5;
+        } else {
+          totalGrams = 150;
+          totalC = 18.0;
+          totalP = 16.0;
+          totalF = 7.0;
+        }
+        matched.push(label);
       }
 
       const finalC = Math.round(totalC * 10) / 10;
       const finalP = Math.round(totalP * 10) / 10;
       const finalF = Math.round(totalF * 10) / 10;
-      const baseGrams = totalGrams > 0 ? Math.round(totalGrams) : 100;
+      const baseGrams = totalGrams > 0 ? Math.round(totalGrams) : 150;
 
       return {
         foodName: matched.join(' + '),
@@ -1577,7 +1830,42 @@
       };
     }
 
-    function runAiNutritionEstimate() {
+    async function callGeminiNutritionApi(promptText, base64Img, mimeType, apiKey) {
+      const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`;
+      const parts = [
+        {
+          text: `你是台灣營養與碳水循環估算助手。請估算以下食物的單份合理重量（整碗飯麵外食如肉羹飯約450-550g，茶葉蛋1顆約55g）與三大營養素（碳水g、蛋白質g、脂肪g）。只回傳 JSON 格式：{"foodName":"名稱","baseGrams":500,"carb":72,"protein":16,"fat":21,"tip":"簡短說明"}。食物描述：${promptText || '請看圖片'}`
+        }
+      ];
+      if (base64Img) {
+        parts.push({ inlineData: { mimeType, data: base64Img } });
+      }
+      const res = await fetch(endpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ contents: [{ parts }] })
+      });
+      if (!res.ok) throw new Error('Gemini API request failed');
+      const json = await res.json();
+      const rawText = json?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+      const jsonMatch = rawText.match(/\{[\s\S]*\}/);
+      if (!jsonMatch) throw new Error('Invalid JSON from Gemini');
+      const obj = JSON.parse(jsonMatch[0]);
+      const c = Number(obj.carb) || 0;
+      const p = Number(obj.protein) || 0;
+      const f = Number(obj.fat) || 0;
+      return {
+        foodName: String(obj.foodName || promptText || '辨識餐點'),
+        baseGrams: Math.max(1, Math.round(Number(obj.baseGrams) || 200)),
+        carb: Math.round(c * 10) / 10,
+        protein: Math.round(p * 10) / 10,
+        fat: Math.round(f * 10) / 10,
+        calories: calcCalories(c, p, f),
+        tip: String(obj.tip || '已由 Gemini 估算，可自由微調克數與營養素。')
+      };
+    }
+
+    async function runAiNutritionEstimate() {
       const promptText = document.getElementById('ai-food-prompt').value.trim();
       if (!promptText && !aiUploadedImageBase64) {
         showToast('請先輸入食物描述或上傳圖片');
@@ -1590,19 +1878,31 @@
       loadingEl.classList.add('flex');
       analyzeBtn.disabled = true;
 
-      setTimeout(() => {
-        try {
-          const result = estimateNutritionLocal(promptText, Boolean(aiUploadedImageBase64));
-          displayAiResultCard(result);
-        } catch (err) {
-          console.error('估算失敗：', err);
-          showToast('估算過程發生錯誤，請稍後再試');
-        } finally {
-          loadingEl.classList.add('hidden');
-          loadingEl.classList.remove('flex');
-          analyzeBtn.disabled = false;
+      try {
+        let result;
+        const apiKey = (appState.settings.geminiApiKey || '').trim();
+        if (apiKey) {
+          try {
+            result = await callGeminiNutritionApi(promptText, aiUploadedImageBase64, aiUploadedImageMime, apiKey);
+            document.getElementById('ai-source-badge').textContent = 'Gemini AI 估算';
+          } catch (apiErr) {
+            console.warn('Gemini 呼叫未成功，改用內建台灣料理資料庫：', apiErr);
+            result = estimateNutritionLocal(promptText, Boolean(aiUploadedImageBase64));
+            document.getElementById('ai-source-badge').textContent = '智慧資料庫估算';
+          }
+        } else {
+          result = estimateNutritionLocal(promptText, Boolean(aiUploadedImageBase64));
+          document.getElementById('ai-source-badge').textContent = '智慧資料庫估算';
         }
-      }, 220);
+        displayAiResultCard(result);
+      } catch (err) {
+        console.error('估算失敗：', err);
+        showToast('估算過程發生錯誤，請稍後再試');
+      } finally {
+        loadingEl.classList.add('hidden');
+        loadingEl.classList.remove('flex');
+        analyzeBtn.disabled = false;
+      }
     }
 
     function displayAiResultCard(data) {
@@ -1646,7 +1946,6 @@
       });
     }
 
-    // 修改「1 份基準克數」時同步更新實吃克數與顯示
     function applyAiBaseGramsChange() {
       if (!aiBaseResult) return;
       const nextBaseG = Math.max(1, parseFloat(document.getElementById('ai-base-grams').value) || 100);
@@ -1662,7 +1961,6 @@
       highlightAiMultiplierButton(ratio);
     }
 
-    // 修改「實吃克數」時雙向連動倍率與三大營養素
     function applyAiActualGramsChange() {
       if (!aiBaseResult) return;
       const baseG = Math.max(1, parseFloat(document.getElementById('ai-base-grams').value) || aiBaseResult.baseGrams || 100);
@@ -1685,7 +1983,6 @@
       highlightAiMultiplierButton(ratio);
     }
 
-    // 點擊「0.5 份 / 1 份 / 1.5 份 / 2 份」時同步更新實吃克數與營養素
     function applyAiMultiplier(mult) {
       if (!aiBaseResult) return;
       const baseG = Math.max(1, parseFloat(document.getElementById('ai-base-grams').value) || aiBaseResult.baseGrams || 100);
@@ -1725,7 +2022,9 @@
       const protein = Math.round((parseFloat(document.getElementById('ai-res-protein').value) || 0) * 10) / 10;
       const fat = Math.round((parseFloat(document.getElementById('ai-res-fat').value) || 0) * 10) / 10;
 
-      const displayName = Math.abs(actualG - baseG) >= 1 ? `${rawName} (${actualG}g)` : rawName;
+      const displayName = Math.abs(actualG - baseG) >= 1 && !rawName.includes(`(${actualG}g)`)
+        ? `${rawName} (${actualG}g)`
+        : rawName;
 
       const log = ensureDateLog(currentDate);
       log.meals.push({
@@ -1959,10 +2258,9 @@
       showToast('已刪除該筆餐點');
     }
 
-    // ==================== 週排程與趨勢圖表 ====================
+    // ==================== 週排程、趨勢圖表與清除紀錄 ====================
     function renderWeeklyScheduleCards() {
       const container = document.getElementById('weekly-schedule-cards');
-      const order = ['high', 'medium', 'low'];
 
       container.innerHTML = [1, 2, 3, 4, 5, 6, 0].map(dayIndex => {
         const modeKey = appState.weeklySchedule[dayIndex] || 'medium';
@@ -2010,11 +2308,17 @@
       const calSeries = [];
       const carbSeries = [];
       const weightSeries = [];
+      const targetWeightVal = Number(appState.settings.targetWeight) || 47;
+      const targetWeightLine = [];
+
+      const badge = document.getElementById('chart-target-weight-badge');
+      if (badge) badge.textContent = `目標：${targetWeightVal.toFixed(1)} kg`;
 
       const today = new Date();
       for (let i = -13; i <= 0; i++) {
         const dStr = formatDateOffset(today, i);
         labels.push(dStr.slice(5));
+        targetWeightLine.push(targetWeightVal);
         const dayLog = appState.logs[dStr];
 
         if (dayLog && Array.isArray(dayLog.meals)) {
@@ -2082,13 +2386,22 @@
           labels,
           datasets: [
             {
-              label: '體重 (kg)',
+              label: '實際體重 (kg)',
               data: weightSeries,
               borderColor: '#3A5549',
               backgroundColor: 'rgba(74, 107, 93, 0.15)',
               fill: true,
               tension: 0.3,
               spanGaps: true
+            },
+            {
+              label: '目標體重 (kg)',
+              data: targetWeightLine,
+              borderColor: '#D97742',
+              borderDash: [6, 6],
+              pointRadius: 0,
+              fill: false,
+              tension: 0
             }
           ]
         },
@@ -2100,6 +2413,34 @@
           }
         }
       });
+    }
+
+    function handleClearAllLogsClick() {
+      const bar = document.getElementById('clear-logs-confirm-bar');
+      if (!bar) return;
+      bar.classList.remove('hidden');
+      bar.classList.add('flex');
+    }
+
+    function cancelClearAllLogs() {
+      const bar = document.getElementById('clear-logs-confirm-bar');
+      if (!bar) return;
+      bar.classList.add('hidden');
+      bar.classList.remove('flex');
+    }
+
+    function confirmClearAllLogs() {
+      appState.logs = {};
+      COMPAT_STORAGE_KEYS.forEach(k => {
+        if (k !== PRIMARY_STORAGE_KEY) {
+          try { localStorage.removeItem(k); } catch (e) {}
+        }
+      });
+      saveState();
+      cancelClearAllLogs();
+      renderTodayDashboard();
+      renderTrendCharts();
+      showToast('已清除所有紀錄，目前為乾淨空白狀態');
     }
 
     // ==================== 匯出與備份還原 ====================
@@ -2148,7 +2489,7 @@
       a.download = `carb-cycling-backup-${formatLocalDate(new Date())}.json`;
       a.click();
       URL.revokeObjectURL(url);
-      showToast('已下載 JSON 備份檔');
+      showToast('已匯出 JSON 備份檔');
     }
 
     function importBackupJson(event) {
@@ -2166,14 +2507,14 @@
             settings: { ...appState.settings, ...parsed.settings },
             weeklySchedule: { ...appState.weeklySchedule, ...(parsed.weeklySchedule || {}) },
             presetFoods: Array.isArray(parsed.presetFoods) && parsed.presetFoods.length > 0 ? parsed.presetFoods : appState.presetFoods,
-            logs: parsed.logs
+            logs: { ...appState.logs, ...parsed.logs }
           };
           saveState();
           renderTodayDashboard();
           renderWeeklyScheduleCards();
           renderTrendCharts();
           renderSettingsTab();
-          showToast('已成功還原備份資料');
+          showToast('已成功還原並合併備份資料');
         } catch (err) {
           console.error('還原 JSON 失敗：', err);
           showToast('無法解析 JSON 檔案');
@@ -2183,11 +2524,168 @@
       event.target.value = '';
     }
 
-    // ==================== 目標設定與每公斤體重換算 ====================
+    // ==================== 目標體重、減重期程雙向換算與每公斤體重計算 ====================
     function renderSettingsTab() {
+      document.getElementById('goal-current-weight-input').value = appState.settings.weight || 50;
+      document.getElementById('goal-target-weight-input').value = appState.settings.targetWeight || 47;
+      document.getElementById('weekly-loss-kg-input').value = appState.settings.weeklyLossKg || 0.3;
+      document.getElementById('timeline-weeks-input').value = appState.settings.timelineWeeks || 8;
+      document.getElementById('timeline-target-date-input').value = appState.settings.timelineTargetDate || formatDateOffset(new Date(), 56);
+
+      updatePaceModeButtons();
+      renderGoalPaceSummary();
+
       document.getElementById('setting-weight-input').value = appState.settings.weight || 50;
       document.getElementById('setting-goal-select').value = appState.settings.goal || 'fat_loss';
+      document.getElementById('setting-gemini-key').value = appState.settings.geminiApiKey || '';
       renderTargetEditorCards();
+    }
+
+    function setPaceCalcMode(mode) {
+      appState.settings.paceCalcMode = mode === 'timeline' ? 'timeline' : 'weekly';
+      updatePaceModeButtons();
+      renderGoalPaceSummary();
+    }
+
+    function updatePaceModeButtons() {
+      const isWeekly = appState.settings.paceCalcMode !== 'timeline';
+      const bWeekly = document.getElementById('pace-mode-weekly');
+      const bTime = document.getElementById('pace-mode-timeline');
+      const pWeekly = document.getElementById('panel-pace-weekly');
+      const pTime = document.getElementById('panel-pace-timeline');
+
+      if (isWeekly) {
+        bWeekly.className = 'py-1.5 px-2 rounded-lg text-xs font-bold bg-sage-500 text-white transition';
+        bTime.className = 'py-1.5 px-2 rounded-lg text-xs font-bold text-charcoal-700 hover:bg-white/70 transition';
+        pWeekly.classList.remove('hidden');
+        pTime.classList.add('hidden');
+      } else {
+        bTime.className = 'py-1.5 px-2 rounded-lg text-xs font-bold bg-sage-500 text-white transition';
+        bWeekly.className = 'py-1.5 px-2 rounded-lg text-xs font-bold text-charcoal-700 hover:bg-white/70 transition';
+        pTime.classList.remove('hidden');
+        pWeekly.classList.add('hidden');
+      }
+    }
+
+    function selectWeeklyLossPreset(kgPerWeek) {
+      document.getElementById('weekly-loss-kg-input').value = kgPerWeek;
+      onGoalPlannerInputsChange();
+    }
+
+    function selectTimelineWeeksPreset(weeks) {
+      document.getElementById('timeline-weeks-input').value = weeks;
+      document.getElementById('timeline-target-date-input').value = formatDateOffset(new Date(), weeks * 7);
+      onGoalPlannerInputsChange();
+    }
+
+    function onTimelineWeeksChange() {
+      const weeks = Math.max(1, parseFloat(document.getElementById('timeline-weeks-input').value) || 8);
+      document.getElementById('timeline-target-date-input').value = formatDateOffset(new Date(), Math.round(weeks * 7));
+      onGoalPlannerInputsChange();
+    }
+
+    function onTimelineDateChange(dateStr) {
+      if (!dateStr) return;
+      const today = new Date();
+      const start = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+      const end = parseLocalDate(dateStr);
+      const diffDays = Math.max(7, Math.round((end - start) / (1000 * 60 * 60 * 24)));
+      document.getElementById('timeline-weeks-input').value = Math.max(1, Math.round((diffDays / 7) * 10) / 10);
+      onGoalPlannerInputsChange();
+    }
+
+    function onGoalPlannerInputsChange() {
+      const curW = Math.max(25, parseFloat(document.getElementById('goal-current-weight-input').value) || 50);
+      const tarW = Math.max(25, parseFloat(document.getElementById('goal-target-weight-input').value) || 47);
+      const weeklyKg = Math.max(0.05, parseFloat(document.getElementById('weekly-loss-kg-input').value) || 0.3);
+      const weeks = Math.max(1, parseFloat(document.getElementById('timeline-weeks-input').value) || 8);
+      const targetDate = document.getElementById('timeline-target-date-input').value || formatDateOffset(new Date(), Math.round(weeks * 7));
+
+      appState.settings.weight = curW;
+      appState.settings.targetWeight = tarW;
+      appState.settings.weeklyLossKg = weeklyKg;
+      appState.settings.timelineWeeks = weeks;
+      appState.settings.timelineTargetDate = targetDate;
+
+      const settingWeightEl = document.getElementById('setting-weight-input');
+      if (settingWeightEl && Math.abs(parseFloat(settingWeightEl.value) - curW) > 0.01) {
+        settingWeightEl.value = curW;
+        recalculateFromBodyWeight();
+      } else {
+        renderTargetEditorCards();
+      }
+
+      renderGoalPaceSummary();
+    }
+
+    function renderGoalPaceSummary() {
+      const curW = Number(appState.settings.weight) || 50;
+      const tarW = Number(appState.settings.targetWeight) || 47;
+      const mode = appState.settings.paceCalcMode || 'weekly';
+
+      const diffKg = Math.round((curW - tarW) * 100) / 100;
+      const absDiff = Math.abs(diffKg);
+
+      let estWeeks = 0;
+      let estWeeklyPace = 0;
+      let finishDateStr = formatLocalDate(new Date());
+
+      if (absDiff < 0.05) {
+        estWeeks = 0;
+        estWeeklyPace = 0;
+        finishDateStr = formatLocalDate(new Date());
+      } else if (mode === 'weekly') {
+        estWeeklyPace = Math.max(0.05, Number(appState.settings.weeklyLossKg) || 0.3);
+        estWeeks = Math.ceil((absDiff / estWeeklyPace) * 10) / 10;
+        finishDateStr = formatDateOffset(new Date(), Math.round(estWeeks * 7));
+      } else {
+        estWeeks = Math.max(1, Number(appState.settings.timelineWeeks) || 8);
+        estWeeklyPace = Math.round((absDiff / estWeeks) * 100) / 100;
+        finishDateStr = appState.settings.timelineTargetDate || formatDateOffset(new Date(), Math.round(estWeeks * 7));
+      }
+
+      // 每公斤體重變化約對應 ~7,700 kcal 能量差參考
+      const dailyDeficitRef = Math.round((estWeeklyPace * 7700) / 7);
+
+      const box = document.getElementById('goal-pace-summary-box');
+      const tip = document.getElementById('goal-pace-health-tip');
+
+      const directionLabel = diffKg > 0 ? `需減重 ${absDiff.toFixed(1)} kg` : (diffKg < 0 ? `需增重 ${absDiff.toFixed(1)} kg` : '已達目標體重');
+
+      box.innerHTML = `
+        <div class="bg-white p-3 rounded-xl border border-cream-200">
+          <span class="block text-[10px] font-bold text-charcoal-700">體重差距</span>
+          <span class="text-sm font-extrabold text-charcoal-900">${directionLabel}</span>
+        </div>
+        <div class="bg-white p-3 rounded-xl border border-cream-200">
+          <span class="block text-[10px] font-bold text-charcoal-700">預估完成時間</span>
+          <span class="text-sm font-extrabold text-sage-700">${estWeeks > 0 ? `約 ${estWeeks} 週 (${finishDateStr})` : '已達成'}</span>
+        </div>
+        <div class="bg-white p-3 rounded-xl border border-cream-200">
+          <span class="block text-[10px] font-bold text-charcoal-700">${mode === 'weekly' ? '設定減重速度' : '平均每週變化'}</span>
+          <span class="text-sm font-extrabold text-warm-600">${estWeeklyPace.toFixed(2)} kg / 週</span>
+        </div>
+        <div class="bg-white p-3 rounded-xl border border-cream-200">
+          <span class="block text-[10px] font-bold text-charcoal-700">參考每日能量差</span>
+          <span class="text-sm font-extrabold text-charcoal-900">約 ${dailyDeficitRef} kcal / 天</span>
+        </div>
+      `;
+
+      if (diffKg > 0 && estWeeklyPace > 0.7) {
+        tip.textContent = '⚠️ 提醒：每週減重超過 0.7 kg 速度較快，可能伴隨肌肉流失、疲勞或飢餓感升高，建議拉長減重期程或搭配中碳日與高碳日適度回補。';
+      } else if (diffKg > 0 && estWeeklyPace > 0) {
+        tip.textContent = '💡 節奏建議：循序漸進搭配碳水循環與足夠蛋白質，更能兼顧體脂下降、運動表現與長期可持續性。';
+      } else if (diffKg < 0) {
+        tip.textContent = '💡 增肌／增重建議：可提高高碳日與中碳日比例，確保充足蛋白質與訓練恢復，避免過度壓低熱量。';
+      } else {
+        tip.textContent = '✨ 您目前已接近或位於目標體重，可切換為「維持」排程穩定體態。';
+      }
+    }
+
+    function saveGeminiKey(val) {
+      appState.settings.geminiApiKey = (val || '').trim();
+      saveState();
+      showToast(appState.settings.geminiApiKey ? '已儲存 Gemini API Key' : '已清除 Gemini API Key');
     }
 
     function computeSuggestedTargetsByWeight(weightKg, goalKey) {
@@ -2195,7 +2693,6 @@
       const isMuscleOrLoss = goalKey === 'fat_loss' || goalKey === 'fast_fat_loss' || goalKey === 'muscle_gain';
       const proFactor = isMuscleOrLoss ? 1.6 : 1.0;
 
-      // 碳水：高碳 2-3g/kg、中碳 1-2g/kg、低碳 1g以下/kg；脂肪：0.8-1.2g/kg
       const carbFactors = { high: 2.5, medium: 1.5, low: 0.8 };
       const fatFactors = { high: 0.8, medium: 0.95, low: 1.1 };
 
@@ -2216,7 +2713,12 @@
       appState.settings.weight = w;
       appState.settings.goal = goal;
       appState.settings.targets = computeSuggestedTargetsByWeight(w, goal);
+
+      const goalCurInput = document.getElementById('goal-current-weight-input');
+      if (goalCurInput) goalCurInput.value = w;
+
       renderTargetEditorCards();
+      renderGoalPaceSummary();
     }
 
     function applyWeightTargetsAndSchedule() {
@@ -2293,8 +2795,17 @@
     }
 
     function saveManualTargets() {
-      const w = Math.max(25, parseFloat(document.getElementById('setting-weight-input').value) || appState.settings.weight || 50);
-      appState.settings.weight = w;
+      const curW = Math.max(25, parseFloat(document.getElementById('goal-current-weight-input')?.value || document.getElementById('setting-weight-input').value) || appState.settings.weight || 50);
+      const tarW = Math.max(25, parseFloat(document.getElementById('goal-target-weight-input')?.value) || appState.settings.targetWeight || 47);
+      const weeklyKg = Math.max(0.05, parseFloat(document.getElementById('weekly-loss-kg-input')?.value) || appState.settings.weeklyLossKg || 0.3);
+      const weeks = Math.max(1, parseFloat(document.getElementById('timeline-weeks-input')?.value) || appState.settings.timelineWeeks || 8);
+      const targetDate = document.getElementById('timeline-target-date-input')?.value || appState.settings.timelineTargetDate || formatDateOffset(new Date(), Math.round(weeks * 7));
+
+      appState.settings.weight = curW;
+      appState.settings.targetWeight = tarW;
+      appState.settings.weeklyLossKg = weeklyKg;
+      appState.settings.timelineWeeks = weeks;
+      appState.settings.timelineTargetDate = targetDate;
       appState.settings.goal = document.getElementById('setting-goal-select').value;
 
       ['high', 'medium', 'low'].forEach(mode => {
@@ -2308,7 +2819,8 @@
       saveState();
       renderTodayDashboard();
       renderWeeklyScheduleCards();
-      showToast('已儲存自訂碳水循環目標');
+      renderGoalPaceSummary();
+      showToast('已儲存目標體重、減重期程與營養素目標');
     }
 
     // ==================== 初始化 ====================
