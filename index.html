@@ -317,33 +317,39 @@
       <!-- 動態運動建議卡片（依當日高／中／低碳模式與剩餘額度生成） -->
       <div id="daily-workout-advice-card" class="bg-white rounded-3xl p-5 border border-cream-200"></div>
 
-      <!-- 餐後剩餘額度＋午餐／晚餐智慧配餐建議卡片 -->
+      <!-- 早、午、晚三餐動態接力智慧配餐建議卡片 -->
       <div class="bg-white rounded-3xl p-5 border border-cream-200 space-y-4">
         <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3 border-b border-cream-200 pb-3.5">
           <div>
             <h2 class="text-base font-extrabold text-charcoal-900 flex items-center gap-2">
               <i data-lucide="sparkles" class="w-5 h-5 text-warm-500"></i>
-              餐後剩餘額度與午／晚餐智慧配餐建議
+              早、午、晚三餐動態接力智慧配餐建議
             </h2>
-            <p class="text-xs text-charcoal-700 mt-0.5">
-              吃完早餐或任一餐後，自動扣除已攝取與計入運動額度，為您分配午餐與晚餐的原型食物方向。
+            <p id="relay-stage-subtitle" class="text-xs text-charcoal-700 mt-0.5">
+              依已記錄的早、午、晚餐進度自動扣除已攝取與計入運動額度，將剩餘額度往後接力分配。
             </p>
           </div>
 
-          <!-- 午餐 / 晚餐分配比例選擇 -->
+          <!-- 尚未進食餐次分配比例選擇 -->
           <div class="flex flex-wrap items-center gap-1.5 bg-cream-50 px-3 py-2 rounded-2xl border border-cream-200 self-start lg:self-auto">
-            <span class="text-xs font-bold text-charcoal-700 mr-1">午/晚餐分配：</span>
-            <button type="button" id="split-btn-55-45" onclick="setMealSplitRatio('55_45')" class="px-2.5 py-1 rounded-xl text-xs font-bold bg-sage-500 text-white transition">午餐 55% / 晚餐 45%</button>
-            <button type="button" id="split-btn-60-40" onclick="setMealSplitRatio('60_40')" class="px-2.5 py-1 rounded-xl text-xs font-bold bg-white text-charcoal-700 border border-cream-200 transition">午餐 60% / 晚餐 40%</button>
-            <button type="button" id="split-btn-50-50" onclick="setMealSplitRatio('50_50')" class="px-2.5 py-1 rounded-xl text-xs font-bold bg-white text-charcoal-700 border border-cream-200 transition">各半 50% / 50%</button>
+            <span class="text-xs font-bold text-charcoal-700 mr-1">剩餘額度分配：</span>
+            <button type="button" id="split-btn-55-45" onclick="setMealSplitRatio('55_45')" class="px-2.5 py-1 rounded-xl text-xs font-bold bg-sage-500 text-white transition">主力 55% / 次餐 45%</button>
+            <button type="button" id="split-btn-60-40" onclick="setMealSplitRatio('60_40')" class="px-2.5 py-1 rounded-xl text-xs font-bold bg-white text-charcoal-700 border border-cream-200 transition">主力 60% / 次餐 40%</button>
+            <button type="button" id="split-btn-50-50" onclick="setMealSplitRatio('50_50')" class="px-2.5 py-1 rounded-xl text-xs font-bold bg-white text-charcoal-700 border border-cream-200 transition">均分 50% / 50%</button>
           </div>
         </div>
 
         <!-- 今日剩餘額度總覽條 -->
         <div id="remaining-allowance-banner" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 bg-cream-50 p-3 rounded-2xl border border-cream-200"></div>
 
-        <!-- 午餐建議與晚餐建議雙欄卡片 -->
-        <div id="lunch-dinner-suggestions-grid" class="grid grid-cols-1 lg:grid-cols-2 gap-4"></div>
+        <!-- 碳水超標提醒橫幅（當剩餘碳水為負值時顯示） -->
+        <div id="carb-overage-warning-banner" class="hidden items-start gap-2.5 bg-warm-50 border border-warm-300 text-warm-600 rounded-2xl px-4 py-3 text-xs font-bold">
+          <i data-lucide="alert-triangle" class="w-4 h-4 shrink-0 mt-0.5"></i>
+          <span id="carb-overage-warning-text">今日碳水已超過目標額度，後續建議已自動改以極低碳水＋高蛋白＋原型蔬菜為主，不再推薦額外澱粉。</span>
+        </div>
+
+        <!-- 動態接力建議內容區（早餐 / 午餐 / 晚餐 / 今日總結） -->
+        <div id="relay-meal-suggestions-container" class="space-y-4"></div>
       </div>
 
       <!-- 主工作區：左右雙欄並排 -->
@@ -647,7 +653,7 @@
       <div class="bg-white rounded-3xl p-5 border border-cream-200 space-y-3">
         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
           <div>
-            <h3 class="text-sm font-extrabold text-charcoal-900">資料匯出、備份與紀錄清理</h3>
+            <h3 class="text-sm font-extrabold text-charcoal-900">資料匯出、備份還原與紀錄清理</h3>
             <p class="text-xs text-charcoal-700 mt-0.5">系統會自動相容遷移舊版瀏覽器紀錄；若先前有範例假資料，可使用右側按鈕一鍵清空。</p>
           </div>
           <div class="flex flex-wrap items-center gap-2">
@@ -666,7 +672,7 @@
             </label>
             <button type="button" id="clear-all-logs-btn" onclick="handleClearAllLogsClick()" class="px-3.5 py-2 rounded-xl bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 text-xs font-extrabold transition flex items-center gap-1.5">
               <i data-lucide="trash-2" class="w-4 h-4"></i>
-              <span>清除範例／全部紀錄</span>
+              <span>清除全部紀錄</span>
             </button>
           </div>
         </div>
@@ -951,16 +957,16 @@
       }
     };
 
-    // 台灣原型食物與常見外食預設庫（茶葉蛋 1 顆約 55g、肉羹飯 1 碗約 500g）
+    // 台灣原型食物與常見外食預設庫（品名乾淨不重複標示克數，茶葉蛋 1 顆約 55g、肉羹飯 1 碗約 500g）
     const DEFAULT_PRESET_FOODS = [
       { id: 'f1', name: '茶葉蛋 1 顆', grams: 55, carb: 0.8, protein: 7.0, fat: 4.8 },
-      { id: 'f2', name: '無糖豆漿 400ml', grams: 400, carb: 6.4, protein: 14.0, fat: 7.2 },
+      { id: 'f2', name: '無糖豆漿', grams: 400, carb: 6.4, protein: 14.0, fat: 7.2 },
       { id: 'f3', name: '無糖豆漿粉拿鐵', grams: 280, carb: 10.5, protein: 11.0, fat: 7.0 },
       { id: 'f4', name: '芭蕉 1 根', grams: 110, carb: 25.0, protein: 1.2, fat: 0.3 },
       { id: 'f5', name: '半碗飯', grams: 80, carb: 22.4, protein: 2.0, fat: 0.2 },
-      { id: 'f6', name: '地瓜 150g', grams: 150, carb: 36.0, protein: 2.2, fat: 0.4 },
-      { id: 'f7', name: '舒肥雞胸肉 100g', grams: 100, carb: 1.0, protein: 23.0, fat: 1.8 },
-      { id: 'f8', name: '板腱牛排 150g', grams: 150, carb: 0.0, protein: 31.5, fat: 12.0 },
+      { id: 'f6', name: '烤地瓜', grams: 150, carb: 36.0, protein: 2.2, fat: 0.4 },
+      { id: 'f7', name: '舒肥雞胸肉', grams: 100, carb: 1.0, protein: 23.0, fat: 1.8 },
+      { id: 'f8', name: '板腱牛排', grams: 150, carb: 0.0, protein: 31.5, fat: 12.0 },
       { id: 'f9', name: '滷味蔬菜豆干', grams: 200, carb: 12.0, protein: 16.5, fat: 7.5 },
       { id: 'f10', name: '肉羹飯 1 碗', grams: 500, carb: 72.0, protein: 16.0, fat: 21.0 }
     ];
@@ -994,6 +1000,9 @@
     let aiUploadedImageMime = 'image/jpeg';
     let nutritionChartInstance = null;
     let weightChartInstance = null;
+
+    // 暫存目前動態建議的餐點組合，供「一鍵加入」或「帶入計算區」使用
+    let currentSuggestedCardsMap = {};
 
     // ==================== 工具與資料儲存遷移 ====================
     function formatLocalDate(dateObj) {
@@ -1060,6 +1069,16 @@
       return 'medium';
     }
 
+    // 清理重複克數括號，例如「舒肥雞胸肉 100g (100g)」->「舒肥雞胸肉 100g」
+    function cleanDisplayFoodName(name, grams) {
+      let clean = String(name || '').trim();
+      if (grams) {
+        const dupRegex = new RegExp(`\\s*\\(${grams}\\s*(?:g|ml)\\)$`, 'i');
+        clean = clean.replace(dupRegex, '').trim();
+      }
+      return clean;
+    }
+
     // 自動相容遷移既有瀏覽器紀錄，若無既有紀錄則保持乾淨空白（不塞假資料）
     function loadState() {
       let mergedLogs = {};
@@ -1095,7 +1114,10 @@
           }
 
           if (Array.isArray(parsed.presetFoods) && parsed.presetFoods.length > 0) {
-            mergedPresets = parsed.presetFoods;
+            mergedPresets = parsed.presetFoods.map(pf => ({
+              ...pf,
+              name: cleanDisplayFoodName(pf.name, pf.grams)
+            }));
           } else if (Array.isArray(parsed.customFoods) && parsed.customFoods.length > 0) {
             mergedPresets = [...parsed.customFoods, ...mergedPresets];
           }
@@ -1319,12 +1341,19 @@
       });
 
       renderWorkoutAdviceCard(log.mode, remCarb, rawExercise);
-      renderRemainingAndMealSuggestions({
+      renderRelayMealSuggestions({
+        meals: log.meals,
         mode: log.mode,
+        target,
         remCal,
         remCarb,
         remPro,
         remFat,
+        sumCal,
+        sumCarb,
+        sumPro,
+        sumFat,
+        totalAvailableCal,
         rawExercise
       });
       renderPresetFoodList();
@@ -1350,7 +1379,7 @@
         config = {
           badge: '🔥 高碳日運動建議',
           title: '適合長時間／高強度登山健行或有氧心肺訓練',
-          desc: '肝醣儲備較充足，建議安排郊山／登山健行、較長距離有氧或高強度心肺訓練；運動前後適度補充原型碳水（如地瓜、芭蕉）與蛋白質，提升耐力並加快恢復。',
+          desc: '肝醣儲備較充足，建議安排郊山／登山健行、較長距離有氧或高強度心肺訓練；運動前後適度補充原型碳水（如烤地瓜、芭蕉）與蛋白質，提升耐力並加快恢復。',
           presetLabel: '登山健行',
           presetKcal: 220,
           presetText: '帶入登山健行 (+220 kcal)'
@@ -1466,23 +1495,78 @@
       showToast(`運動消耗計入可吃額度設為 ${Math.round(ratio * 100)}%`);
     }
 
-    // ==================== 餐後剩餘額度與午／晚餐智慧配餐建議 ====================
+    // ==================== 早、午、晚三餐動態接力智慧配餐建議 ====================
     function setMealSplitRatio(splitKey) {
       appState.settings.mealSplit = splitKey;
       saveState();
       renderTodayDashboard();
     }
 
-    function buildMealSuggestion(mealLabel, mode, shares, hasHighExercise) {
+    function getSplitWeights(splitKey) {
+      if (splitKey === '60_40') return [0.6, 0.4];
+      if (splitKey === '50_50') return [0.5, 0.5];
+      return [0.55, 0.45];
+    }
+
+    function buildMealSuggestionByStage(mealLabel, mode, shares, { carbOver, hasHighExercise, fullDayBudget }) {
       const cal = Math.max(0, Math.round(shares.cal));
       const c = Math.max(0, Math.round(shares.carb * 10) / 10);
       const p = Math.max(0, Math.round(shares.protein * 10) / 10);
 
-      if (cal <= 25) {
+      if (cal <= 25 && !fullDayBudget) {
         return {
-          title: `${mealLabel}額度已接近上限`,
-          desc: '今日此餐可用額度已不多，建議以無糖飲品、清湯或水煮蔬菜為主。',
+          title: `${mealLabel}剩餘額度已不多`,
+          desc: '今日此餐可用熱量接近上限，建議以無糖飲品、清湯或低熱量蔬菜為主。',
           items: []
+        };
+      }
+
+      // 若當日碳水已超標（remCarb < 0），優先推薦極低碳水＋高蛋白＋原型蔬菜，不再推澱粉類
+      if (carbOver) {
+        const items = mealLabel === '晚餐'
+          ? [
+              { name: '板腱牛排', grams: 150, carb: 0.0, protein: 31.5, fat: 12.0 },
+              { name: '茶葉蛋 1 顆', grams: 55, carb: 0.8, protein: 7.0, fat: 4.8 }
+            ]
+          : [
+              { name: '舒肥雞胸肉', grams: 100, carb: 1.0, protein: 23.0, fat: 1.8 },
+              { name: '茶葉蛋 1 顆', grams: 55, carb: 0.8, protein: 7.0, fat: 4.8 }
+            ];
+        return {
+          title: `控碳高蛋白組合（碳水已超標 · 建議約 ${cal} kcal / 蛋白 ${p}g）`,
+          desc: '今日碳水額度已用完或超標，此組合刻意避開米飯、地瓜與高碳配料，專注補足蛋白質與飽足感。',
+          items
+        };
+      }
+
+      if (mealLabel === '早餐') {
+        if (mode === 'low') {
+          return {
+            title: `低碳穩糖早餐（建議約 ${cal} kcal · 碳水 ${c}g / 蛋白 ${p}g）`,
+            desc: '低碳日早餐以高蛋白＋好油脂搭配低澱粉開局，上午血糖較平穩，不容易早早就想吃甜食或澱粉。',
+            items: [
+              { name: '無糖豆漿', grams: 400, carb: 6.4, protein: 14.0, fat: 7.2 },
+              { name: '茶葉蛋 1 顆', grams: 55, carb: 0.8, protein: 7.0, fat: 4.8 }
+            ]
+          };
+        }
+        if (mode === 'high' || hasHighExercise) {
+          return {
+            title: `高能量補給早餐（建議約 ${cal} kcal · 碳水 ${c}g / 蛋白 ${p}g）`,
+            desc: '高碳日或有運動／健行安排時，早餐可適度搭配優質碳水與蛋白質，幫身體提前備妥能量。',
+            items: [
+              { name: '烤地瓜', grams: 150, carb: 36.0, protein: 2.2, fat: 0.4 },
+              { name: '無糖豆漿', grams: 400, carb: 6.4, protein: 14.0, fat: 7.2 }
+            ]
+          };
+        }
+        return {
+          title: `均衡中碳早餐（建議約 ${cal} kcal · 碳水 ${c}g / 蛋白 ${p}g）`,
+          desc: '中碳日早餐搭配適量碳水與蛋白質，兼顧上午專注力與飽足感，為午晚餐留出彈性空間。',
+          items: [
+            { name: '無糖豆漿粉拿鐵', grams: 280, carb: 10.5, protein: 11.0, fat: 7.0 },
+            { name: '茶葉蛋 1 顆', grams: 55, carb: 0.8, protein: 7.0, fat: 4.8 }
+          ]
         };
       }
 
@@ -1490,10 +1574,10 @@
         const items = mealLabel === '午餐'
           ? [
               { name: '滷味蔬菜豆干', grams: 200, carb: 12.0, protein: 16.5, fat: 7.5 },
-              { name: '舒肥雞胸肉 100g', grams: 100, carb: 1.0, protein: 23.0, fat: 1.8 }
+              { name: '舒肥雞胸肉', grams: 100, carb: 1.0, protein: 23.0, fat: 1.8 }
             ]
           : [
-              { name: '板腱牛排 150g', grams: 150, carb: 0.0, protein: 31.5, fat: 12.0 },
+              { name: '板腱牛排', grams: 150, carb: 0.0, protein: 31.5, fat: 12.0 },
               { name: '茶葉蛋 1 顆', grams: 55, carb: 0.8, protein: 7.0, fat: 4.8 }
             ];
         return {
@@ -1506,13 +1590,13 @@
       if (mode === 'high' || hasHighExercise) {
         const items = mealLabel === '午餐'
           ? [
-              { name: '地瓜 150g', grams: 150, carb: 36.0, protein: 2.2, fat: 0.4 },
-              { name: '舒肥雞胸肉 100g', grams: 100, carb: 1.0, protein: 23.0, fat: 1.8 },
+              { name: '烤地瓜', grams: 150, carb: 36.0, protein: 2.2, fat: 0.4 },
+              { name: '舒肥雞胸肉', grams: 100, carb: 1.0, protein: 23.0, fat: 1.8 },
               { name: '茶葉蛋 1 顆', grams: 55, carb: 0.8, protein: 7.0, fat: 4.8 }
             ]
           : [
               { name: '半碗飯', grams: 80, carb: 22.4, protein: 2.0, fat: 0.2 },
-              { name: '板腱牛排 150g', grams: 150, carb: 0.0, protein: 31.5, fat: 12.0 },
+              { name: '板腱牛排', grams: 150, carb: 0.0, protein: 31.5, fat: 12.0 },
               { name: '滷味蔬菜豆干', grams: 200, carb: 12.0, protein: 16.5, fat: 7.5 }
             ];
         return {
@@ -1525,12 +1609,12 @@
       const items = mealLabel === '午餐'
         ? [
             { name: '半碗飯', grams: 80, carb: 22.4, protein: 2.0, fat: 0.2 },
-            { name: '舒肥雞胸肉 100g', grams: 100, carb: 1.0, protein: 23.0, fat: 1.8 },
+            { name: '舒肥雞胸肉', grams: 100, carb: 1.0, protein: 23.0, fat: 1.8 },
             { name: '茶葉蛋 1 顆', grams: 55, carb: 0.8, protein: 7.0, fat: 4.8 }
           ]
         : [
-            { name: '地瓜 150g', grams: 150, carb: 36.0, protein: 2.2, fat: 0.4 },
-            { name: '無糖豆漿 400ml', grams: 400, carb: 6.4, protein: 14.0, fat: 7.2 }
+            { name: '烤地瓜', grams: 150, carb: 36.0, protein: 2.2, fat: 0.4 },
+            { name: '無糖豆漿', grams: 400, carb: 6.4, protein: 14.0, fat: 7.2 }
           ];
 
       return {
@@ -1540,16 +1624,58 @@
       };
     }
 
-    function renderRemainingAndMealSuggestions({ mode, remCal, remCarb, remPro, remFat, rawExercise }) {
-      const splitKey = appState.settings.mealSplit || '55_45';
-      ['55_45', '60_40', '50_50'].forEach(k => {
-        const btn = document.getElementById(`split-btn-${k.replace('_', '-')}`);
-        if (!btn) return;
-        btn.className = splitKey === k
-          ? 'px-2.5 py-1 rounded-xl text-xs font-bold bg-sage-500 text-white transition'
-          : 'px-2.5 py-1 rounded-xl text-xs font-bold bg-white text-charcoal-700 border border-cream-200 transition';
-      });
+    function renderSuggestionCardHtml(cardKey, badgeText, statusTag, ratioLabel, sugg, mealType) {
+      currentSuggestedCardsMap[cardKey] = { mealType, items: sugg.items };
+      const comboCal = sugg.items.reduce((sum, it) => sum + calcCalories(it.carb, it.protein, it.fat), 0);
 
+      return `
+        <div class="rounded-2xl bg-cream-50 border border-cream-200 p-4 flex flex-col justify-between space-y-3">
+          <div class="space-y-1">
+            <div class="flex items-center justify-between gap-2 flex-wrap">
+              <div class="flex items-center gap-1.5">
+                <span class="text-xs font-extrabold px-2.5 py-0.5 rounded-lg bg-sage-100 text-sage-700">${badgeText}</span>
+                ${statusTag ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded-md bg-white text-charcoal-700 border border-cream-200">${statusTag}</span>` : ''}
+                ${ratioLabel ? `<span class="text-[10px] font-bold text-charcoal-700">${ratioLabel}</span>` : ''}
+              </div>
+              ${sugg.items.length > 0 ? `<span class="text-xs font-extrabold text-warm-600">組合約 ${comboCal} kcal</span>` : ''}
+            </div>
+            <h3 class="text-sm font-extrabold text-charcoal-900 pt-1">${sugg.title}</h3>
+            <p class="text-xs text-charcoal-700 leading-relaxed">${sugg.desc}</p>
+          </div>
+
+          ${sugg.items.length > 0 ? `
+            <div class="space-y-1.5 bg-white p-2.5 rounded-xl border border-cream-200">
+              ${sugg.items.map(it => `
+                <div class="flex items-center justify-between text-xs gap-2">
+                  <span class="font-bold text-charcoal-800">${it.name} <span class="text-[11px] text-charcoal-700/75">(${it.grams}g)</span></span>
+                  <span class="text-[11px] font-semibold text-charcoal-700 shrink-0">C ${it.carb}g · P ${it.protein}g · F ${it.fat}g</span>
+                </div>
+              `).join('')}
+            </div>
+            <div class="flex items-center justify-end gap-2">
+              <button type="button" onclick="bringSuggestedCardToCalculator('${cardKey}')" class="px-3 py-1.5 rounded-xl bg-white hover:bg-cream-100 text-charcoal-800 border border-cream-200 text-xs font-bold transition">
+                帶入計算區
+              </button>
+              <button type="button" onclick="addSuggestedCardItems('${cardKey}')" class="px-3.5 py-1.5 rounded-xl bg-sage-500 hover:bg-sage-600 text-white text-xs font-bold transition flex items-center gap-1">
+                <i data-lucide="plus-circle" class="w-3.5 h-3.5"></i>
+                <span>一鍵加入${mealType}</span>
+              </button>
+            </div>
+          ` : ''}
+        </div>
+      `;
+    }
+
+    function renderRelayMealSuggestions({ meals, mode, target, remCal, remCarb, remPro, remFat, sumCal, sumCarb, sumPro, sumFat, totalAvailableCal, rawExercise }) {
+      currentSuggestedCardsMap = {};
+
+      const hasBreakfast = meals.some(m => m.type === '早餐');
+      const hasLunch = meals.some(m => m.type === '午餐');
+      const hasDinner = meals.some(m => m.type === '晚餐');
+      const carbOver = remCarb < 0;
+      const hasHighExercise = rawExercise >= 150;
+
+      // 更新剩餘額度總覽條
       const banner = document.getElementById('remaining-allowance-banner');
       banner.innerHTML = `
         <div class="bg-white px-3 py-2 rounded-xl border border-cream-200">
@@ -1558,7 +1684,7 @@
         </div>
         <div class="bg-white px-3 py-2 rounded-xl border border-cream-200">
           <span class="block text-[10px] font-bold text-warm-600">剩餘碳水額度</span>
-          <span class="text-sm font-extrabold text-charcoal-900">${remCarb} g</span>
+          <span class="text-sm font-extrabold ${carbOver ? 'text-warm-600' : 'text-charcoal-900'}">${remCarb} g</span>
         </div>
         <div class="bg-white px-3 py-2 rounded-xl border border-cream-200">
           <span class="block text-[10px] font-bold text-sage-600">剩餘蛋白額度</span>
@@ -1570,115 +1696,161 @@
         </div>
       `;
 
-      const lunchRatio = splitKey === '60_40' ? 0.6 : (splitKey === '50_50' ? 0.5 : 0.55);
-      const dinnerRatio = 1 - lunchRatio;
-      const hasHighExercise = rawExercise >= 150;
+      // 碳水超標提醒橫幅
+      const overBanner = document.getElementById('carb-overage-warning-banner');
+      const overText = document.getElementById('carb-overage-warning-text');
+      if (carbOver) {
+        overBanner.classList.remove('hidden');
+        overBanner.classList.add('flex');
+        overText.textContent = `今日碳水已超過目標額度 ${Math.abs(remCarb)}g（已吃 ${sumCarb}g / 目標 ${target.carb}g），後續配餐已自動改以低醣高蛋白與原型蔬菜為主，避免再堆疊澱粉。`;
+      } else {
+        overBanner.classList.add('hidden');
+        overBanner.classList.remove('flex');
+      }
 
-      const lunchSugg = buildMealSuggestion('午餐', mode, {
-        cal: Math.max(0, remCal) * lunchRatio,
-        carb: Math.max(0, remCarb) * lunchRatio,
-        protein: Math.max(0, remPro) * lunchRatio,
-        fat: Math.max(0, remFat) * lunchRatio
-      }, hasHighExercise);
+      const subtitle = document.getElementById('relay-stage-subtitle');
+      const container = document.getElementById('relay-meal-suggestions-container');
+      const [w1, w2] = getSplitWeights(appState.settings.mealSplit || '55_45');
 
-      const dinnerSugg = buildMealSuggestion('晚餐', mode, {
-        cal: Math.max(0, remCal) * dinnerRatio,
-        carb: Math.max(0, remCarb) * dinnerRatio,
-        protein: Math.max(0, remPro) * dinnerRatio,
-        fat: Math.max(0, remFat) * dinnerRatio
-      }, hasHighExercise);
+      // 階段 1：尚未記錄早餐 -> 優先建議早餐，並預覽午晚餐分配
+      if (!hasBreakfast) {
+        subtitle.textContent = '尚未記錄早餐：先為您提供今日早餐建議，吃完早餐後剩餘額度將自動接力分配給午餐與晚餐。';
+        const bShares = {
+          cal: Math.max(0, remCal) * 0.28,
+          carb: Math.max(0, remCarb) * 0.28,
+          protein: Math.max(0, remPro) * 0.28,
+          fat: Math.max(0, remFat) * 0.28
+        };
+        const afterBRemCal = Math.max(0, remCal) - bShares.cal;
+        const afterBRemCarb = Math.max(0, remCarb) - bShares.carb;
+        const afterBRemPro = Math.max(0, remPro) - bShares.protein;
+        const afterBRemFat = Math.max(0, remFat) - bShares.fat;
 
-      const grid = document.getElementById('lunch-dinner-suggestions-grid');
-      grid.innerHTML = [
-        { mealType: '午餐', ratioPct: Math.round(lunchRatio * 100), sugg: lunchSugg },
-        { mealType: '晚餐', ratioPct: Math.round(dinnerRatio * 100), sugg: dinnerSugg }
-      ].map(({ mealType, ratioPct, sugg }) => {
-        const comboCal = sugg.items.reduce((sum, it) => sum + calcCalories(it.carb, it.protein, it.fat), 0);
-        return `
-          <div class="rounded-2xl bg-cream-50 border border-cream-200 p-4 flex flex-col justify-between space-y-3">
-            <div class="space-y-1">
-              <div class="flex items-center justify-between gap-2">
-                <span class="text-xs font-extrabold px-2.5 py-0.5 rounded-lg bg-sage-100 text-sage-700">${mealType}建議（分配 ${ratioPct}%）</span>
-                ${sugg.items.length > 0 ? `<span class="text-xs font-extrabold text-warm-600">組合約 ${comboCal} kcal</span>` : ''}
-              </div>
-              <h3 class="text-sm font-extrabold text-charcoal-900 pt-1">${sugg.title}</h3>
-              <p class="text-xs text-charcoal-700 leading-relaxed">${sugg.desc}</p>
+        const breakfastSugg = buildMealSuggestionByStage('早餐', mode, bShares, { carbOver: false, hasHighExercise, fullDayBudget: true });
+        const lunchPreviewSugg = buildMealSuggestionByStage('午餐', mode, {
+          cal: afterBRemCal * w1,
+          carb: afterBRemCarb * w1,
+          protein: afterBRemPro * w1,
+          fat: afterBRemFat * w1
+        }, { carbOver: false, hasHighExercise, fullDayBudget: true });
+        const dinnerPreviewSugg = buildMealSuggestionByStage('晚餐', mode, {
+          cal: afterBRemCal * w2,
+          carb: afterBRemCarb * w2,
+          protein: afterBRemPro * w2,
+          fat: afterBRemFat * w2
+        }, { carbOver: false, hasHighExercise, fullDayBudget: true });
+
+        container.innerHTML = `
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+            <div class="lg:col-span-6">
+              ${renderSuggestionCardHtml('breakfast_main', '早餐建議', '待完成', '今日起手式', breakfastSugg, '早餐')}
             </div>
-
-            ${sugg.items.length > 0 ? `
-              <div class="space-y-1.5 bg-white p-2.5 rounded-xl border border-cream-200">
-                ${sugg.items.map(it => `
-                  <div class="flex items-center justify-between text-xs gap-2">
-                    <span class="font-bold text-charcoal-800">${it.name} <span class="text-[11px] text-charcoal-700/75">(${it.grams}g)</span></span>
-                    <span class="text-[11px] font-semibold text-charcoal-700 shrink-0">C ${it.carb}g · P ${it.protein}g · F ${it.fat}g</span>
-                  </div>
-                `).join('')}
-              </div>
-              <div class="flex items-center justify-end gap-2">
-                <button type="button" onclick="bringSuggestionToCalculator('${mealType}')" class="px-3 py-1.5 rounded-xl bg-white hover:bg-cream-100 text-charcoal-800 border border-cream-200 text-xs font-bold transition">
-                  帶入計算區
-                </button>
-                <button type="button" onclick="addSuggestedCombo('${mealType}')" class="px-3.5 py-1.5 rounded-xl bg-sage-500 hover:bg-sage-600 text-white text-xs font-bold transition flex items-center gap-1">
-                  <i data-lucide="plus-circle" class="w-3.5 h-3.5"></i>
-                  <span>一鍵加入${mealType}</span>
-                </button>
-              </div>
-            ` : ''}
+            <div class="lg:col-span-6 grid grid-cols-1 sm:grid-cols-2 gap-3">
+              ${renderSuggestionCardHtml('preview_lunch', '午餐預覽', '', `吃完早餐後 ${Math.round(w1 * 100)}%`, lunchPreviewSugg, '午餐')}
+              ${renderSuggestionCardHtml('preview_dinner', '晚餐預覽', '', `吃完早餐後 ${Math.round(w2 * 100)}%`, dinnerPreviewSugg, '晚餐')}
+            </div>
           </div>
         `;
-      }).join('');
+        return;
+      }
+
+      // 階段 2：早餐已記錄，但午餐尚未記錄 -> 早餐標示已完成，剩餘額度分配給午餐與晚餐
+      if (!hasLunch) {
+        subtitle.textContent = `早餐已完成紀錄！目前已扣除已吃內容與運動計入額度，剩餘額度按 ${Math.round(w1 * 100)}% / ${Math.round(w2 * 100)}% 分配給午餐與晚餐。`;
+        const lunchSugg = buildMealSuggestionByStage('午餐', mode, {
+          cal: Math.max(0, remCal) * w1,
+          carb: Math.max(0, remCarb) * w1,
+          protein: Math.max(0, remPro) * w1,
+          fat: Math.max(0, remFat) * w1
+        }, { carbOver, hasHighExercise, fullDayBudget: false });
+
+        const dinnerSugg = buildMealSuggestionByStage('晚餐', mode, {
+          cal: Math.max(0, remCal) * w2,
+          carb: Math.max(0, remCarb) * w2,
+          protein: Math.max(0, remPro) * w2,
+          fat: Math.max(0, remFat) * w2
+        }, { carbOver, hasHighExercise, fullDayBudget: false });
+
+        container.innerHTML = `
+          <div class="flex items-center gap-2 text-xs font-bold text-sage-700 bg-sage-50 border border-sage-200 rounded-2xl px-3.5 py-2">
+            <i data-lucide="check-circle-2" class="w-4 h-4 shrink-0"></i>
+            <span>早餐已完成紀錄，以下為午餐與晚餐剩餘額度接力建議：</span>
+          </div>
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            ${renderSuggestionCardHtml('lunch_relay', '午餐建議', '下一餐', `分配 ${Math.round(w1 * 100)}%`, lunchSugg, '午餐')}
+            ${renderSuggestionCardHtml('dinner_relay', '晚餐建議', '後續餐次', `分配 ${Math.round(w2 * 100)}%`, dinnerSugg, '晚餐')}
+          </div>
+        `;
+        return;
+      }
+
+      // 階段 3：午餐已記錄，但晚餐尚未記錄 -> 剩餘額度 100% 集中給晚餐建議
+      if (!hasDinner) {
+        subtitle.textContent = '早餐與午餐皆已完成紀錄！今日剩餘額度已 100% 集中至「晚餐建議」，並依碳水與熱量剩餘狀況自動調整。';
+        const dinnerOnlySugg = buildMealSuggestionByStage('晚餐', mode, {
+          cal: Math.max(0, remCal),
+          carb: Math.max(0, remCarb),
+          protein: Math.max(0, remPro),
+          fat: Math.max(0, remFat)
+        }, { carbOver, hasHighExercise, fullDayBudget: false });
+
+        container.innerHTML = `
+          <div class="flex flex-wrap items-center gap-2 text-xs font-bold text-sage-700 bg-sage-50 border border-sage-200 rounded-2xl px-3.5 py-2">
+            <span class="inline-flex items-center gap-1"><i data-lucide="check" class="w-3.5 h-3.5"></i> 早餐已完成</span>
+            <span>·</span>
+            <span class="inline-flex items-center gap-1"><i data-lucide="check" class="w-3.5 h-3.5"></i> 午餐已完成</span>
+            <span>→ 剩餘額度集中給晚餐</span>
+          </div>
+          <div class="grid grid-cols-1 gap-4">
+            ${renderSuggestionCardHtml('dinner_final', '晚餐建議', '今日最後一餐', '剩餘額度 100%', dinnerOnlySugg, '晚餐')}
+          </div>
+        `;
+        return;
+      }
+
+      // 階段 4：早、午、晚三餐皆已記錄 -> 顯示今日攝取總結
+      subtitle.textContent = '早、午、晚三餐皆已完成紀錄！以下為您整理今日攝取總結與明日節奏提醒。';
+      const tomorrowDow = (parseLocalDate(currentDate).getDay() + 1) % 7;
+      const tomorrowModeKey = appState.weeklySchedule[tomorrowDow] || 'medium';
+      const tomorrowMeta = MODE_META[tomorrowModeKey] || MODE_META.medium;
+
+      container.innerHTML = `
+        <div class="rounded-2xl bg-sage-50 border border-sage-200 p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+          <div class="space-y-1">
+            <span class="text-xs font-extrabold px-2.5 py-0.5 rounded-lg bg-sage-500 text-white">今日三餐已完成</span>
+            <h3 class="text-sm sm:text-base font-extrabold text-charcoal-900 pt-1">
+              今日共攝取 ${sumCal.toLocaleString()} kcal（可用額度 ${totalAvailableCal.toLocaleString()} kcal）
+            </h3>
+            <p class="text-xs text-charcoal-700">
+              碳水 ${sumCarb}g / 目標 ${target.carb}g · 蛋白質 ${sumPro}g / 目標 ${target.protein}g · 脂肪 ${sumFat}g / 目標 ${target.fat}g
+            </p>
+          </div>
+          <div class="bg-white px-3.5 py-2.5 rounded-2xl border border-sage-200 shrink-0">
+            <span class="block text-[10px] font-bold text-charcoal-700">明日（${WEEKDAY_NAMES[tomorrowDow]}）預設模式</span>
+            <span class="text-xs font-extrabold text-sage-700">${tomorrowMeta.emoji} ${tomorrowMeta.label}</span>
+          </div>
+        </div>
+      `;
     }
 
-    function getMealSuggestionItemsByType(mealType) {
-      const log = ensureDateLog(currentDate);
-      const target = appState.settings.targets[log.mode] || appState.settings.targets.medium;
-      const baseTargetCal = calcCalories(target.carb, target.protein, target.fat);
-      const rawExercise = Math.max(0, Number(log.exerciseKcal) || 0);
-      const creditRatio = Number(appState.settings.exerciseCreditRatio ?? 1);
-      const totalAvailableCal = baseTargetCal + Math.round(rawExercise * creditRatio);
-
-      let sumCarb = 0, sumPro = 0, sumFat = 0;
-      log.meals.forEach(m => {
-        sumCarb += Number(m.carb) || 0;
-        sumPro += Number(m.protein) || 0;
-        sumFat += Number(m.fat) || 0;
-      });
-      const sumCal = calcCalories(sumCarb, sumPro, sumFat);
-      const remCal = totalAvailableCal - sumCal;
-      const remCarb = target.carb - sumCarb;
-      const remPro = target.protein - sumPro;
-      const remFat = target.fat - sumFat;
-
-      const splitKey = appState.settings.mealSplit || '55_45';
-      const lunchRatio = splitKey === '60_40' ? 0.6 : (splitKey === '50_50' ? 0.5 : 0.55);
-      const ratio = mealType === '午餐' ? lunchRatio : (1 - lunchRatio);
-
-      return buildMealSuggestion(mealType, log.mode, {
-        cal: Math.max(0, remCal) * ratio,
-        carb: Math.max(0, remCarb) * ratio,
-        protein: Math.max(0, remPro) * ratio,
-        fat: Math.max(0, remFat) * ratio
-      }, rawExercise >= 150).items;
-    }
-
-    function bringSuggestionToCalculator(mealType) {
-      const items = getMealSuggestionItemsByType(mealType);
-      if (!items || items.length === 0) return;
+    function bringSuggestedCardToCalculator(cardKey) {
+      const cardData = currentSuggestedCardsMap[cardKey];
+      if (!cardData || !cardData.items || cardData.items.length === 0) return;
       switchInputMode('ai');
-      document.getElementById('ai-meal-type-select').value = mealType;
-      document.getElementById('ai-food-prompt').value = items.map(i => i.name).join(' + ');
-      showToast(`已帶入${mealType}建議組合，可按「計算營養素」微調`);
+      document.getElementById('ai-meal-type-select').value = cardData.mealType;
+      document.getElementById('ai-food-prompt').value = cardData.items.map(i => i.name).join(' + ');
+      showToast(`已帶入${cardData.mealType}建議組合，可按「計算營養素」微調克數`);
     }
 
-    function addSuggestedCombo(mealType) {
-      const items = getMealSuggestionItemsByType(mealType);
-      if (!items || items.length === 0) return;
+    function addSuggestedCardItems(cardKey) {
+      const cardData = currentSuggestedCardsMap[cardKey];
+      if (!cardData || !cardData.items || cardData.items.length === 0) return;
       const log = ensureDateLog(currentDate);
-      items.forEach((it, idx) => {
+      cardData.items.forEach((it, idx) => {
         log.meals.push({
           id: 'm_' + Date.now() + '_' + idx + '_' + Math.random().toString(36).slice(2, 6),
-          type: mealType,
-          name: it.name,
+          type: cardData.mealType,
+          name: cleanDisplayFoodName(it.name, it.grams),
           carb: it.carb,
           protein: it.protein,
           fat: it.fat
@@ -1686,7 +1858,7 @@
       });
       saveState();
       renderTodayDashboard();
-      showToast(`已將${mealType}建議 (${items.length} 項) 加入今日紀錄`);
+      showToast(`已將${cardData.mealType}建議 (${cardData.items.length} 項) 加入今日紀錄`);
     }
 
     // ==================== AI 智慧計算、台灣外食與單品合理克數引擎 ====================
@@ -1759,16 +1931,16 @@
         // 單品與原型食材（茶葉蛋 1 顆約 55g）
         { keys: ['茶葉蛋2', '2顆蛋', '兩顆茶葉蛋'], name: '茶葉蛋 2 顆', grams: 110, c: 1.6, p: 14.0, f: 9.6 },
         { keys: ['茶葉蛋', '水煮蛋', '滷蛋'], name: '茶葉蛋 1 顆', grams: 55, c: 0.8, p: 7.0, f: 4.8 },
-        { keys: ['豆漿400', '無糖豆漿'], name: '無糖豆漿 400ml', grams: 400, c: 6.4, p: 14.0, f: 7.2 },
+        { keys: ['豆漿400', '無糖豆漿'], name: '無糖豆漿', grams: 400, c: 6.4, p: 14.0, f: 7.2 },
         { keys: ['豆漿粉拿鐵', '無糖拿鐵', '拿鐵'], name: '無糖豆漿粉拿鐵', grams: 280, c: 10.5, p: 11.0, f: 7.0 },
         { keys: ['芭蕉', '香蕉'], name: '芭蕉 1 根', grams: 110, c: 25.0, p: 1.2, f: 0.3 },
         { keys: ['半碗飯'], name: '半碗飯', grams: 80, c: 22.4, p: 2.0, f: 0.2 },
         { keys: ['一碗飯', '白飯'], name: '白飯一碗', grams: 160, c: 44.8, p: 4.0, f: 0.4 },
-        { keys: ['地瓜'], name: '地瓜 150g', grams: 150, c: 36.0, p: 2.2, f: 0.4 },
-        { keys: ['雞胸'], name: '舒肥雞胸肉 100g', grams: 100, c: 1.0, p: 23.0, fat: 1.8 },
-        { keys: ['板腱牛排', '牛排'], name: '板腱牛排 150g', grams: 150, c: 0.0, p: 31.5, f: 12.0 },
+        { keys: ['地瓜'], name: '烤地瓜', grams: 150, c: 36.0, p: 2.2, f: 0.4 },
+        { keys: ['雞胸'], name: '舒肥雞胸肉', grams: 100, c: 1.0, p: 23.0, f: 1.8 },
+        { keys: ['板腱牛排', '牛排'], name: '板腱牛排', grams: 150, c: 0.0, p: 31.5, f: 12.0 },
         { keys: ['滷味', '蔬菜豆干'], name: '滷味蔬菜豆干', grams: 200, c: 12.0, p: 16.5, f: 7.5 }
-      ].map(d => ({ ...d, f: d.f ?? d.fat ?? 0 }));
+      ];
 
       let totalC = 0, totalP = 0, totalF = 0, totalGrams = 0;
       const matched = [];
@@ -2014,7 +2186,7 @@
     }
 
     function confirmAddAiFoodToLog() {
-      const rawName = document.getElementById('ai-res-name').value.trim() || '自訂餐點';
+      const rawName = cleanDisplayFoodName(document.getElementById('ai-res-name').value.trim() || '自訂餐點');
       const mealType = document.getElementById('ai-meal-type-select').value;
       const baseG = Math.max(1, parseFloat(document.getElementById('ai-base-grams').value) || 100);
       const actualG = Math.max(0, parseFloat(document.getElementById('ai-actual-grams').value) || baseG);
@@ -2022,7 +2194,7 @@
       const protein = Math.round((parseFloat(document.getElementById('ai-res-protein').value) || 0) * 10) / 10;
       const fat = Math.round((parseFloat(document.getElementById('ai-res-fat').value) || 0) * 10) / 10;
 
-      const displayName = Math.abs(actualG - baseG) >= 1 && !rawName.includes(`(${actualG}g)`)
+      const displayName = Math.abs(actualG - baseG) >= 1 && !rawName.includes(`${actualG}g`)
         ? `${rawName} (${actualG}g)`
         : rawName;
 
@@ -2040,7 +2212,7 @@
       if (savePreset) {
         appState.presetFoods.unshift({
           id: 'pf_' + Date.now(),
-          name: displayName,
+          name: cleanDisplayFoodName(rawName, actualG),
           grams: actualG,
           carb,
           protein,
@@ -2070,8 +2242,8 @@
     function handleManualMealSubmit(event) {
       event.preventDefault();
       const mealType = document.getElementById('manual-meal-type').value;
-      const nameInput = document.getElementById('manual-food-name').value.trim();
       const grams = Math.max(0, parseFloat(document.getElementById('manual-grams').value) || 0);
+      const nameInput = cleanDisplayFoodName(document.getElementById('manual-food-name').value.trim(), grams);
       const carb = Math.round((parseFloat(document.getElementById('manual-carb').value) || 0) * 10) / 10;
       const protein = Math.round((parseFloat(document.getElementById('manual-protein').value) || 0) * 10) / 10;
       const fat = Math.round((parseFloat(document.getElementById('manual-fat').value) || 0) * 10) / 10;
@@ -2103,10 +2275,11 @@
       if (!container) return;
       container.innerHTML = appState.presetFoods.map(item => {
         const cal = calcCalories(item.carb, item.protein, item.fat);
+        const cleanName = cleanDisplayFoodName(item.name, item.grams);
         return `
           <button type="button" onclick="addPresetFoodToLog('${item.id}')" class="text-left p-2.5 rounded-2xl bg-cream-50 hover:bg-sage-50 border border-cream-200 hover:border-sage-300 transition flex flex-col justify-between gap-1">
             <div class="flex items-center justify-between gap-1">
-              <span class="text-xs font-extrabold text-charcoal-900 truncate">${item.name}</span>
+              <span class="text-xs font-extrabold text-charcoal-900 truncate">${cleanName}</span>
               <span class="text-[11px] font-extrabold text-warm-600 shrink-0">${cal} kcal</span>
             </div>
             <span class="text-[10px] font-semibold text-charcoal-700">約 ${item.grams}g · C ${item.carb}g · P ${item.protein}g · F ${item.fat}g</span>
@@ -2118,19 +2291,20 @@
     function addPresetFoodToLog(foodId) {
       const item = appState.presetFoods.find(f => f.id === foodId);
       if (!item) return;
+      const cleanName = cleanDisplayFoodName(item.name, item.grams);
       const mealType = document.getElementById('preset-target-meal').value || '午餐';
       const log = ensureDateLog(currentDate);
       log.meals.push({
         id: 'm_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
         type: mealType,
-        name: item.name,
+        name: cleanName,
         carb: item.carb,
         protein: item.protein,
         fat: item.fat
       });
       saveState();
       renderTodayDashboard();
-      showToast(`已將「${item.name}」加入${mealType}`);
+      showToast(`已將「${cleanName}」加入${mealType}`);
     }
 
     // ==================== 今日飲食明細與編輯刪除 ====================
@@ -2145,7 +2319,7 @@
         container.innerHTML = `
           <div class="text-center py-10 px-4 rounded-2xl bg-cream-50 border border-dashed border-cream-200">
             <p class="text-sm font-bold text-charcoal-800">今天還沒有飲食紀錄</p>
-            <p class="text-xs text-charcoal-700 mt-1">可使用左側 AI 智慧計算、手動輸入、原型食物快選，或上方午／晚餐建議一鍵加入。</p>
+            <p class="text-xs text-charcoal-700 mt-1">可使用左側 AI 智慧計算、手動輸入、原型食物快選，或上方三餐建議一鍵加入。</p>
           </div>
         `;
         return;
@@ -2644,7 +2818,6 @@
         finishDateStr = appState.settings.timelineTargetDate || formatDateOffset(new Date(), Math.round(estWeeks * 7));
       }
 
-      // 每公斤體重變化約對應 ~7,700 kcal 能量差參考
       const dailyDeficitRef = Math.round((estWeeklyPace * 7700) / 7);
 
       const box = document.getElementById('goal-pace-summary-box');
